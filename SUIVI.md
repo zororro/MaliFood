@@ -5,7 +5,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 ## Où on en est
 - Étape : 1 (socle)
 - Tâche en cours : aucune
-- Prochaine tâche : 1.4
+- Prochaine tâche : 1.5
 - Branche : `etape-1-socle`
 
 ## Tâches de l'étape 1
@@ -14,7 +14,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | 1.1 | Créer les dossiers, avec un petit `README.md` dans chacun | Fait |
 | 1.2 | Thème : couleurs et polices dans `core/theme` (y déplacer `ui/theme`) | Fait |
 | 1.3 | Quatre écrans vides : Accueil, Panier, Favoris, Profil | Fait |
-| 1.4 | Barre de navigation reliant les quatre écrans | À faire |
+| 1.4 | Barre de navigation reliant les quatre écrans | Fait |
 | 1.5 | Composants communs : chargement, liste vide, erreur | À faire |
 | 1.6 | Vérification complète et `README.md` du projet | À faire |
 
@@ -44,6 +44,14 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Vérifications : `.\gradlew.bat assembleDebug` réussi (`BUILD SUCCESSFUL in 13s`). Aucune barre de navigation, aucun ViewModel, aucune donnée, aucune bibliothèque ajoutée.
   - Ce qui reste : tâche 1.4 (barre de navigation reliant les quatre écrans).
   - Problèmes : aucun.
+
+- **2026-12-30 — Antigravity (Gemini Helium)** : tâche 1.4 terminée sur la branche `etape-1-socle`.
+  - Bibliothèques ajoutées via `gradle/libs.versions.toml` et `app/build.gradle.kts` : `androidx.navigation:navigation-compose:2.10.2` (navigation entre écrans) et `androidx.compose.material:material-icons-core` (icônes standard, version gérée par la BOM Compose).
+  - Fichiers créés : `core/navigation/Destinations.kt` (enum `MaliFoodDestination` : `HOME`, `CART`, `FAVORITES`, `PROFILE` avec route, `labelRes`, icônes filled/outlined) et `core/navigation/MaliFoodNavigation.kt` (`Scaffold` + `NavigationBar` + `NavHost`, `launchSingleTop`, `saveState`, `restoreState`, retour vers Accueil, couleurs issues uniquement du thème).
+  - Fichiers modifiés : `MainActivity.kt` (appelle uniquement `MaliFoodNavigation()` dans `MaliFoodTheme`), `SUIVI.md`.
+  - Vérifications : `.\gradlew.bat assembleDebug` réussi (0 avertissement Kotlin après passage à `@param:StringRes`). Note : le comportement tactile des onglets/bouton Retour devra être vérifié sur émulateur ou appareil.
+  - Ce qui reste : tâche 1.5 (composants communs : chargement, liste vide, erreur).
+  - Problèmes : aucun (premier téléchargement Gradle un peu long : ~6 min, puis 8 s en cache).
 
 ## Décisions prises
 Aucune pour l'instant.

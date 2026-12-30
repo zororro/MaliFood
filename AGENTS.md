@@ -15,6 +15,7 @@ Je change d'agent quand une limite est atteinte. Tout ce qu'il faut pour reprend
 3. Après la tâche : marque-la « Fait », ajoute une note de relais, puis fais un commit.
 4. Une tâche à la fois. Si elle est trop grosse, propose de la découper.
 5. Si `SUIVI.md` et les fichiers réels se contredisent, signale-le avant de continuer.
+6. Si une tâche est déjà En cours, l'agent précédent a été interrompu : vérifie ce qui existe, puis propose de la terminer. Ne recommence pas de zéro.
 
 ## Méthode de travail (obligatoire)
 1. Une seule tâche à la fois. Ne commence jamais la suivante sans mon « OK ».

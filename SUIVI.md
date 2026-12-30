@@ -5,14 +5,14 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 ## Où on en est
 - Étape : 1 (socle)
 - Tâche en cours : aucune
-- Prochaine tâche : 1.2
+- Prochaine tâche : 1.3
 - Branche : `etape-1-socle`
 
 ## Tâches de l'étape 1
 | Tâche | Contenu | Statut |
 |---|---|---|
 | 1.1 | Créer les dossiers, avec un petit `README.md` dans chacun | Fait |
-| 1.2 | Thème : couleurs et polices dans `core/theme` (y déplacer `ui/theme`) | À faire |
+| 1.2 | Thème : couleurs et polices dans `core/theme` (y déplacer `ui/theme`) | Fait |
 | 1.3 | Quatre écrans vides : Accueil, Panier, Favoris, Profil | À faire |
 | 1.4 | Barre de navigation reliant les quatre écrans | À faire |
 | 1.5 | Composants communs : chargement, liste vide, erreur | À faire |
@@ -30,6 +30,13 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Vérifications : 17 `README.md` présents et conformes ; `.\gradlew.bat assembleDebug --no-daemon` réussi (`BUILD SUCCESSFUL`).
   - Ce qui reste : tâche 1.2 (thème dans `core/theme`).
   - Problèmes : aucun (à noter que `AGENTS.md` et `SUIVI.md` n'étaient pas seuls dans Downloads, ils ont été pris dans `files.zip` comme prévu ; avertissement mineur de strip sur `libandroidx.graphics.path.so` sans blocage).
+
+- **2026-12-30 — Antigravity (Gemini Helium)** : tâche 1.2 terminée sur la branche `etape-1-socle`.
+  - Fichiers touchés : `AGENTS.md` (ajout règle 6 de relais), `SUIVI.md`, déplacement via `git mv` de `Color.kt`, `Theme.kt`, `Type.kt` de `ui/theme/` vers `core/theme/` (paquet `com.malifood.app.core.theme`), suppression du dossier vide `ui/`, mise à jour de l'import dans `MainActivity.kt`.
+  - Contenu : palette MaliFood dans `Color.kt` (`VertSombre`, `VertMoyen`, `VertClair`, `Creme`, `Blanc`, `RougeErreur`, `DoreEtoile`, `TexteSombre`) ; `MaliFoodTheme` clair unique dans `Theme.kt` sans thème sombre ni `dynamicColor`, avec `surface` et tous les `surfaceContainer*` en `Blanc` ; `Type.kt` conservé avec `FontFamily.Default`.
+  - Vérifications : `.\gradlew.bat assembleDebug` réussi (`BUILD SUCCESSFUL in 51s`). Aucun écran créé, aucun fichier Gradle modifié, aucune bibliothèque ajoutée.
+  - Ce qui reste : tâche 1.3 (quatre écrans vides : Accueil, Panier, Favoris, Profil).
+  - Problèmes : un premier refus de permission sur `AGENTS.md` (relancé après accord utilisateur).
 
 ## Décisions prises
 Aucune pour l'instant.

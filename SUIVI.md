@@ -3,10 +3,10 @@
 Journal partagé entre les agents. À mettre à jour avant et après chaque tâche.
 
 ## Où on en est
-- Étape : 2
+- Étape : 2 (découverte)
 - Tâche en cours : aucune
-- Prochaine tâche : à définir
-- Branche : `etape-1-socle`
+- Prochaine tâche : 2.2
+- Branche : `etape-2-decouverte`
 
 ## Tâches de l'étape 1
 | Tâche | Contenu | Statut |
@@ -17,6 +17,16 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | 1.4 | Barre de navigation reliant les quatre écrans | Fait |
 | 1.5 | Composants communs : chargement, liste vide, erreur | Fait |
 | 1.6 | Vérification complète et `README.md` du projet | Fait |
+
+## Tâches de l'étape 2
+| Tâche | Contenu | Statut |
+|---|---|---|
+| 2.1 | Modèles, données de démonstration, photos | Fait |
+| 2.2 | Accueil : fil des plats et catégories | À faire |
+| 2.3 | Recherche | À faire |
+| 2.4 | Fiche restaurant et menu | À faire |
+| 2.5 | Favoris | À faire |
+| 2.6 | Vérification de l'étape 2 | À faire |
 
 Statuts possibles : À faire, En cours, Fait.
 
@@ -69,6 +79,16 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
     - Secrets ou `local.properties` suivis par Git : aucun.
   - Ce qui reste : tests manuels sur téléphone/émulateur par l'utilisateur, fusion éventuelle de `etape-1-socle` (non faite), puis définition des tâches de l'étape 2.
   - Problèmes : aucun.
+
+- **2026-12-30 — Antigravity (Gemini Helium)** : fusion de `etape-1-socle` dans `master` (après accord utilisateur) et tâche 2.1 terminée sur la branche `etape-2-decouverte`.
+  - Git : `etape-1-socle` fusionnée en fast-forward dans `master` et poussée sur `origin/master` (`0a381ba`) ; branche `etape-2-decouverte` créée depuis `master`.
+  - Ressources créées dans `app/src/main/res/drawable-nodpi/` (sources trouvées dans `Downloads\Image de plat\` et racine `Downloads\` au lieu de `Downloads\photos_plats\`) : `plat_smoothie.jpg` (736×1104), `plat_gateau_chocolat.jpg` (682×1024), `plat_tacos.jpg` (736×736), `logo_malifood.png` (redimensionné de 1254×1254 à 1200×1200, original intact), `plat_remplacement.xml` (vecteur aux couleurs du thème). Les 4 images sources ont été ouvertes et vérifiées visuellement.
+  - Fichiers créés : `data/model/{Category,Restaurant,Dish}.kt`, `data/source/FakeCatalogDataSource.kt`, `data/repository/{CatalogRepository,FakeCatalogRepository}.kt`.
+  - Fichiers modifiés : `SUIVI.md` (ajout du tableau de l'étape 2, tâche 2.1 « Fait », note de relais).
+  - Aucun écran modifié, aucune bibliothèque ajoutée.
+  - Vérifications : `.\gradlew.bat assembleDebug` réussi (`BUILD SUCCESSFUL in 43s`, 0 avertissement Kotlin).
+  - Ce qui reste : tâche 2.2 (Accueil : fil des plats et catégories).
+  - Problèmes : dossier source nommé `Image de plat` (et logo PNG à la racine de `Downloads`) au lieu de `photos_plats`, signalé dans la réponse.
 
 ## Décisions prises
 Aucune pour l'instant.

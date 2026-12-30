@@ -1,0 +1,29 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="160dp"
+    android:viewportWidth="240"
+    android:viewportHeight="160">
+    <!-- Fond vert clair de la charte MaliFood -->
+    <path
+        android:fillColor="#E7F2D2"
+        android:pathData="M0,0h240v160h-240z" />
+    <!-- Cercle central vert moyen (assiette) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#16733A"
+        android:strokeWidth="4"
+        android:pathData="M120,38A42,42 0,1 1,119.99,38z" />
+    <!-- Anneau intérieur -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E7F2D2"
+        android:strokeWidth="3"
+        android:pathData="M120,48A32,32 0,1 1,119.99,48z" />
+    <!-- Couverts stylisés vert sombre -->
+    <path
+        android:fillColor="#064B22"
+        android:pathData="M107,61h3v16c0,2.2 -1.2,3.8 -3,4.3V99h-3V81.3c-1.8,-0.5 -3,-2.1 -3,-4.3V61h3v12h1.5V61h3v12H107z" />
+    <path
+        android:fillColor="#064B22"
+        android:pathData="M133,61c-3.8,0 -6,3.8 -6,9v9c0,1.7 1.3,3 3,3v17h3V61z" />
+</vector>

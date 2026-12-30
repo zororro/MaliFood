@@ -4,4 +4,8 @@
     <string name="title_cart">Panier</string>
     <string name="title_favorites">Favoris</string>
     <string name="title_profile">Profil</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="empty_cart">Votre panier est vide</string>
+    <string name="empty_favorites">Vous n\'avez pas encore de favoris</string>
+    <string name="error_generic">Une erreur est survenue</string>
 </resources>

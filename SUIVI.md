@@ -5,7 +5,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 ## Où on en est
 - Étape : 1 (socle)
 - Tâche en cours : aucune
-- Prochaine tâche : 1.5
+- Prochaine tâche : 1.6
 - Branche : `etape-1-socle`
 
 ## Tâches de l'étape 1
@@ -15,7 +15,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | 1.2 | Thème : couleurs et polices dans `core/theme` (y déplacer `ui/theme`) | Fait |
 | 1.3 | Quatre écrans vides : Accueil, Panier, Favoris, Profil | Fait |
 | 1.4 | Barre de navigation reliant les quatre écrans | Fait |
-| 1.5 | Composants communs : chargement, liste vide, erreur | À faire |
+| 1.5 | Composants communs : chargement, liste vide, erreur | Fait |
 | 1.6 | Vérification complète et `README.md` du projet | À faire |
 
 Statuts possibles : À faire, En cours, Fait.
@@ -52,6 +52,13 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Vérifications : `.\gradlew.bat assembleDebug` réussi (0 avertissement Kotlin après passage à `@param:StringRes`). Note : le comportement tactile des onglets/bouton Retour devra être vérifié sur émulateur ou appareil.
   - Ce qui reste : tâche 1.5 (composants communs : chargement, liste vide, erreur).
   - Problèmes : aucun (premier téléchargement Gradle un peu long : ~6 min, puis 8 s en cache).
+
+- **2026-12-30 — Antigravity (Gemini Helium)** : tâche 1.5 terminée sur la branche `etape-1-socle`.
+  - Fichiers créés : `core/components/LoadingState.kt`, `core/components/EmptyState.kt`, `core/components/ErrorState.kt` (chacun accepte `modifier: Modifier = Modifier`, utilise uniquement `MaterialTheme`, sans couleur en dur, et possède un `@Preview` avec `MaliFoodTheme`).
+  - Fichiers modifiés : `app/src/main/res/values/strings.xml` (ajout de `action_retry`, `empty_cart`, `empty_favorites`, `error_generic`), `feature/cart/CartScreen.kt` (utilise `EmptyState` avec `empty_cart`), `feature/favorites/FavoritesScreen.kt` (utilise `EmptyState` avec `empty_favorites`), `SUIVI.md`.
+  - Vérifications : `.\gradlew.bat assembleDebug` réussi (`BUILD SUCCESSFUL in 14s`, 0 avertissement). Aucune donnée, aucun ViewModel, aucune bibliothèque ajoutée.
+  - Ce qui reste : tâche 1.6 (vérification complète et `README.md` du projet).
+  - Problèmes : aucun.
 
 ## Décisions prises
 Aucune pour l'instant.

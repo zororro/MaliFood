@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">MaliFood</string>
+    <string name="title_home">Accueil</string>
+    <string name="title_cart">Panier</string>
+    <string name="title_favorites">Favoris</string>
+    <string name="title_profile">Profil</string>
 </resources>

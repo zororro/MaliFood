@@ -5,7 +5,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 ## Où on en est
 - Étape : 1 (socle)
 - Tâche en cours : aucune
-- Prochaine tâche : 1.3
+- Prochaine tâche : 1.4
 - Branche : `etape-1-socle`
 
 ## Tâches de l'étape 1
@@ -13,7 +13,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 |---|---|---|
 | 1.1 | Créer les dossiers, avec un petit `README.md` dans chacun | Fait |
 | 1.2 | Thème : couleurs et polices dans `core/theme` (y déplacer `ui/theme`) | Fait |
-| 1.3 | Quatre écrans vides : Accueil, Panier, Favoris, Profil | À faire |
+| 1.3 | Quatre écrans vides : Accueil, Panier, Favoris, Profil | Fait |
 | 1.4 | Barre de navigation reliant les quatre écrans | À faire |
 | 1.5 | Composants communs : chargement, liste vide, erreur | À faire |
 | 1.6 | Vérification complète et `README.md` du projet | À faire |
@@ -37,6 +37,13 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Vérifications : `.\gradlew.bat assembleDebug` réussi (`BUILD SUCCESSFUL in 51s`). Aucun écran créé, aucun fichier Gradle modifié, aucune bibliothèque ajoutée.
   - Ce qui reste : tâche 1.3 (quatre écrans vides : Accueil, Panier, Favoris, Profil).
   - Problèmes : un premier refus de permission sur `AGENTS.md` (relancé après accord utilisateur).
+
+- **2026-12-30 — Antigravity (Gemini Helium)** : tâche 1.3 terminée sur la branche `etape-1-socle`.
+  - Fichiers touchés : `SUIVI.md`, `app/src/main/res/values/strings.xml` (ajout de `title_home`, `title_cart`, `title_favorites`, `title_profile`), `MainActivity.kt` (remplacement de `Greeting` par `HomeScreen` dans `MaliFoodTheme` et `Scaffold` avec `innerPadding`).
+  - Fichiers créés : `feature/home/HomeScreen.kt`, `feature/cart/CartScreen.kt`, `feature/favorites/FavoritesScreen.kt`, `feature/profile/ProfileScreen.kt` (chacun avec sa fonction Composable recevant `modifier: Modifier = Modifier` et son `@Preview` avec `MaliFoodTheme` et fond visible).
+  - Vérifications : `.\gradlew.bat assembleDebug` réussi (`BUILD SUCCESSFUL in 13s`). Aucune barre de navigation, aucun ViewModel, aucune donnée, aucune bibliothèque ajoutée.
+  - Ce qui reste : tâche 1.4 (barre de navigation reliant les quatre écrans).
+  - Problèmes : aucun.
 
 ## Décisions prises
 Aucune pour l'instant.

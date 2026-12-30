@@ -5,13 +5,13 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 ## Où on en est
 - Étape : 1 (socle)
 - Tâche en cours : aucune
-- Prochaine tâche : 1.1
+- Prochaine tâche : 1.2
 - Branche : `etape-1-socle`
 
 ## Tâches de l'étape 1
 | Tâche | Contenu | Statut |
 |---|---|---|
-| 1.1 | Créer les dossiers, avec un petit `README.md` dans chacun | À faire |
+| 1.1 | Créer les dossiers, avec un petit `README.md` dans chacun | Fait |
 | 1.2 | Thème : couleurs et polices dans `core/theme` (y déplacer `ui/theme`) | À faire |
 | 1.3 | Quatre écrans vides : Accueil, Panier, Favoris, Profil | À faire |
 | 1.4 | Barre de navigation reliant les quatre écrans | À faire |
@@ -22,6 +22,14 @@ Statuts possibles : À faire, En cours, Fait.
 
 ## Notes de relais
 Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problèmes.
+
+- **2026-12-30 — Antigravity (Gemini Helium)** : tâche 1.1 terminée sur la branche `etape-1-socle`.
+  - Préparation : `AGENTS.md` et `SUIVI.md` extraits de `files.zip` à la racine ; `docs/cahier_des_charges.pdf` et `docs/maquette.png` copiés depuis Downloads ; dépôt Git initialisé (commit `chore: projet initial`) et branche `etape-1-socle` créée.
+  - Fichiers créés : 17 `README.md` dans `app/src/main/java/com/malifood/app/` (`core/{theme,components,navigation,error}`, `data/{model,repository,source}`, `feature/{auth,home,search,restaurant,cart,order,favorites,profile,candidature,owner}`).
+  - Fichiers non modifiés : `MainActivity.kt`, `ui/theme/`, fichiers Gradle (aucune bibliothèque ajoutée).
+  - Vérifications : 17 `README.md` présents et conformes ; `.\gradlew.bat assembleDebug --no-daemon` réussi (`BUILD SUCCESSFUL`).
+  - Ce qui reste : tâche 1.2 (thème dans `core/theme`).
+  - Problèmes : aucun (à noter que `AGENTS.md` et `SUIVI.md` n'étaient pas seuls dans Downloads, ils ont été pris dans `files.zip` comme prévu ; avertissement mineur de strip sur `libandroidx.graphics.path.so` sans blocage).
 
 ## Décisions prises
 Aucune pour l'instant.

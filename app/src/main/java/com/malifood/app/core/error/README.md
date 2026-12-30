@@ -1,0 +1,1 @@
+Gestion commune des erreurs.

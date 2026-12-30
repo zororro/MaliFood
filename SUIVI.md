@@ -3,9 +3,9 @@
 Journal partagé entre les agents. À mettre à jour avant et après chaque tâche.
 
 ## Où on en est
-- Étape : 1 (socle)
+- Étape : 2
 - Tâche en cours : aucune
-- Prochaine tâche : 1.6
+- Prochaine tâche : à définir
 - Branche : `etape-1-socle`
 
 ## Tâches de l'étape 1
@@ -16,7 +16,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | 1.3 | Quatre écrans vides : Accueil, Panier, Favoris, Profil | Fait |
 | 1.4 | Barre de navigation reliant les quatre écrans | Fait |
 | 1.5 | Composants communs : chargement, liste vide, erreur | Fait |
-| 1.6 | Vérification complète et `README.md` du projet | À faire |
+| 1.6 | Vérification complète et `README.md` du projet | Fait |
 
 Statuts possibles : À faire, En cours, Fait.
 
@@ -58,6 +58,16 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Fichiers modifiés : `app/src/main/res/values/strings.xml` (ajout de `action_retry`, `empty_cart`, `empty_favorites`, `error_generic`), `feature/cart/CartScreen.kt` (utilise `EmptyState` avec `empty_cart`), `feature/favorites/FavoritesScreen.kt` (utilise `EmptyState` avec `empty_favorites`), `SUIVI.md`.
   - Vérifications : `.\gradlew.bat assembleDebug` réussi (`BUILD SUCCESSFUL in 14s`, 0 avertissement). Aucune donnée, aucun ViewModel, aucune bibliothèque ajoutée.
   - Ce qui reste : tâche 1.6 (vérification complète et `README.md` du projet).
+  - Problèmes : aucun.
+
+- **2026-12-30 — Antigravity (Gemini Helium)** : tâche 1.6 terminée sur la branche `etape-1-socle` (fin de l'étape 1).
+  - Fichiers créés/modifiés : `README.md` à la racine du projet, `SUIVI.md`.
+  - Vérifications exécutées :
+    - `.\gradlew.bat clean assembleDebug lintDebug` : `BUILD SUCCESSFUL in 4m 8s`, 0 erreur Lint, 15 avertissements préexistants du modèle Android Studio (1 `RedundantLabel` dans `AndroidManifest.xml`, 6 `GradleDependency` + 1 `NewerVersionAvailable` dans `gradle/libs.versions.toml`, 7 `UnusedResources` dans `app/src/main/res/values/colors.xml`). Avertissements listés sans modification.
+    - Couleurs en dur hors `core/theme` : aucune dans les fichiers `.kt` (`colors.xml` inutilisé du modèle signalé).
+    - Textes visibles en dur hors `strings.xml` : aucun dans les fichiers `.kt`.
+    - Secrets ou `local.properties` suivis par Git : aucun.
+  - Ce qui reste : tests manuels sur téléphone/émulateur par l'utilisateur, fusion éventuelle de `etape-1-socle` (non faite), puis définition des tâches de l'étape 2.
   - Problèmes : aucun.
 
 ## Décisions prises

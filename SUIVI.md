@@ -3,10 +3,10 @@
 Journal partagé entre les agents. À mettre à jour avant et après chaque tâche.
 
 ## Où on en est
-- Étape : 3
+- Étape : 3 (panier)
 - Tâche en cours : aucune
-- Prochaine tâche : à définir
-- Branche : `etape-2-decouverte`
+- Prochaine tâche : 3.2
+- Branche : `etape-3-panier`
 
 ## Tâches de l'étape 1
 | Tâche | Contenu | Statut |
@@ -27,6 +27,13 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | 2.4 | Fiche restaurant et menu | Fait |
 | 2.5 | Favoris | Fait |
 | 2.6 | Vérification de l'étape 2 | Fait |
+
+## Tâches de l'étape 3
+| Tâche | Contenu | Statut |
+|---|---|---|
+| 3.1 | Logique du panier et bouton « Ajouter » | Fait |
+| 3.2 | Écran Panier | À faire |
+| 3.3 | Vérification de l'étape 3 | À faire |
 
 Statuts possibles : À faire, En cours, Fait.
 
@@ -147,6 +154,17 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Documentation : `README.md` mis à jour avec l'état réel (données fictives, favoris et « Suivre » en mémoire uniquement, pas encore de panier ni de compte) et les 4 captures d'écran.
   - Git : commit `docs: vérification de l'étape 2 (tâche 2.6)` et push normal de `etape-2-decouverte` vers `origin` (autorisé par l'utilisateur). Aucune fusion effectuée.
   - Ce qui reste : définir les tâches de l'étape 3 (panier et quantités) et fusionner `etape-2-decouverte` après accord utilisateur.
+  - Problèmes : aucun.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : fusion de `etape-2-decouverte` dans `master` (`daaeffa`, `--no-ff`, poussée sur `origin/master`, aucune branche supprimée) puis tâche 3.1 terminée sur la branche `etape-3-panier`.
+  - Modèle et dépôt : création de `data/model/CartItem.kt` (`CartItem`, `CartState`, `DELIVERY_FEE_FCFA = 500`, montants entiers en FCFA ; panier vide : livraison `0`, total `0`) et `data/repository/CartRepository.kt` (`AddToCartResult`, `CartRepository`, `DefaultCartRepository`, instance unique partagée `InMemoryCartRepository` en mémoire avec `StateFlow`).
+  - Règles appliquées : plat indisponible refusé ; un seul restaurant par panier (demande « Vider le panier et ajouter ce plat ? ») ; sous-total = somme prix × quantités, livraison 500 FCFA, total = sous-total + livraison (0 si vide).
+  - Fiche restaurant : `feature/restaurant/RestaurantViewModel.kt` et `feature/restaurant/RestaurantScreen.kt` complétés avec bouton « Ajouter au panier » (désactivé si indisponible), confirmation `Snackbar`, boîte de dialogue de remplacement de restaurant.
+  - Pastille Panier : `core/navigation/MaliFoodNavigation.kt` affiche le nombre d'articles en pastille (`BadgedBox` / `Badge`) sur l'onglet Panier quand le panier n'est pas vide.
+  - Écran Panier non modifié (prévu en 3.2). Aucune bibliothèque ajoutée. Aucune couleur ni texte d'interface en dur (`strings.xml` complété).
+  - Tests unitaires : création de `app/src/test/java/com/malifood/app/data/repository/CartRepositoryTest.kt` (`CartRepositoryTest` : 7 tests réussis, 0 échec, 0 erreur ; `ExampleUnitTest` : 1 test réussi). `.\gradlew.bat testDebugUnitTest assembleDebug --no-daemon` : `BUILD SUCCESSFUL in 1m 32s`. Note : les tests interactifs sur émulateur/téléphone n'ont pas été exécutés pour 3.1.
+  - Git : commit `feat: logique du panier (tâche 3.1)` et push normal de `etape-3-panier` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : tâche 3.2 (Écran Panier).
   - Problèmes : aucun.
 
 ## Décisions prises

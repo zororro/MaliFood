@@ -42,4 +42,10 @@
     <string name="clear_favorites_dialog_message">Voulez-vous retirer tous les plats de vos favoris ?</string>
     <string name="action_confirm_clear">Supprimer</string>
     <string name="action_cancel">Annuler</string>
+    <string name="action_add_to_cart">Ajouter au panier</string>
+    <string name="cart_added_confirmation">%1$s ajouté au panier</string>
+    <string name="cart_unavailable_message">Ce plat est indisponible</string>
+    <string name="cart_replace_dialog_title">Changer de restaurant ?</string>
+    <string name="cart_replace_dialog_message">Vider le panier et ajouter ce plat ?</string>
+    <string name="action_replace_cart">Vider et ajouter</string>
 </resources>

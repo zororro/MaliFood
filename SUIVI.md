@@ -3,9 +3,9 @@
 Journal partagé entre les agents. À mettre à jour avant et après chaque tâche.
 
 ## Où on en est
-- Étape : 2 (découverte)
+- Étape : 3
 - Tâche en cours : aucune
-- Prochaine tâche : 2.6
+- Prochaine tâche : à définir
 - Branche : `etape-2-decouverte`
 
 ## Tâches de l'étape 1
@@ -26,7 +26,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | 2.3 | Recherche | Fait |
 | 2.4 | Fiche restaurant et menu | Fait |
 | 2.5 | Favoris | Fait |
-| 2.6 | Vérification de l'étape 2 | À faire |
+| 2.6 | Vérification de l'étape 2 | Fait |
 
 Statuts possibles : À faire, En cours, Fait.
 
@@ -134,6 +134,19 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Vérifications exécutées : `.\gradlew.bat assembleDebug --no-daemon` réussi (`BUILD SUCCESSFUL in 1m 3s`, 12 exécutées, 24 `up-to-date`, 0 erreur, 0 avertissement Kotlin). Note : les tests interactifs sur émulateur/téléphone n'ont pas été exécutés ici.
   - Git : commit `feat: favoris (tâche 2.5)` et push normal de `etape-2-decouverte` vers `origin` (autorisé par l'utilisateur).
   - Ce qui reste : tâche 2.6 (Vérification de l'étape 2).
+  - Problèmes : aucun.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : tâche 2.6 terminée sur la branche `etape-2-decouverte` (fin de l'étape 2).
+  - Relecture du code de l'étape 2 : aucune couleur ni texte en dur hors `core/theme/Color.kt` et `strings.xml`, aucun `!!` ni risque de plantage détecté, favoris synchronisés via l'instance unique `InMemoryFavoritesRepository`.
+  - Correction ciblée : ajout du badge « Indisponible » (`R.string.label_unavailable`) sur les cartes de `feature/favorites/FavoritesScreen.kt` quand `!dish.isAvailable`.
+  - Vérifications Gradle exécutées :
+    - `.\gradlew.bat clean assembleDebug lintDebug --no-daemon` : `BUILD SUCCESSFUL in 3m 11s`, **0 erreur**, **14 avertissements** Lint (non modifiés : `RedundantLabel` dans `AndroidManifest.xml`, `VectorRaster` sur `plat_remplacement.xml`, 4 `GradleDependency` dans `libs.versions.toml`, `PluralsCandidate` sur `reviews_count` dans `strings.xml`, 7 `UnusedResources` dans `colors.xml`).
+    - Après correction de `FavoritesScreen.kt` : `.\gradlew.bat assembleDebug lintDebug --no-daemon` → `BUILD SUCCESSFUL in 2m 4s`, **0 erreur**.
+  - Test sur émulateur (`emulator-5554`) : APK installée, parcours complet exécuté (**Accueil** → **Recherche** `djeneba` → ajout de *Gâteau au chocolat* et *Lasagnes maison* aux favoris → **Fiche restaurant** *Chez Djénéba* → **Favoris** → réouverture de *Chez Djénéba* depuis Favoris). Captures enregistrées et inspectées visuellement dans `docs/captures/{accueil,recherche,restaurant,favoris}.png`.
+  - Point mineur noté (non corrigé, hors périmètre strict) : en passant directement de la recherche au restaurant, la barre de suggestions du clavier peut rester brièvement affichée pendant sa fermeture animée.
+  - Documentation : `README.md` mis à jour avec l'état réel (données fictives, favoris et « Suivre » en mémoire uniquement, pas encore de panier ni de compte) et les 4 captures d'écran.
+  - Git : commit `docs: vérification de l'étape 2 (tâche 2.6)` et push normal de `etape-2-decouverte` vers `origin` (autorisé par l'utilisateur). Aucune fusion effectuée.
+  - Ce qui reste : définir les tâches de l'étape 3 (panier et quantités) et fusionner `etape-2-decouverte` après accord utilisateur.
   - Problèmes : aucun.
 
 ## Décisions prises

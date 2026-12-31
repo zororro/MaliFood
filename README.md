@@ -7,13 +7,25 @@ Application Android unique pour découvrir des plats, commander et suivre une li
 - **Restaurateurs** : un client peut demander à devenir restaurateur. Après approbation, il gère son restaurant dans la **même application**, avec le **même compte**.
 
 ## État actuel du projet
-Seule **l'étape 1 (socle)** est terminée :
+Les **étapes 1 (socle)** et **2 (découverte)** sont terminées sur des **données fictives** :
 - Structure de dossiers `core`, `data`, `feature` en place.
 - Thème clair centralisé `MaliFoodTheme` (palette verte, fond crème, cartes blanches).
 - Barre de navigation inférieure à 4 onglets : **Accueil**, **Panier**, **Favoris**, **Profil**.
 - Composants communs d'état : chargement (`LoadingState`), écran vide (`EmptyState`), erreur avec bouton « Réessayer » (`ErrorState`).
+- **Accueil** : en-tête (logo, MaliFood, Bamako), barre de recherche, catégories horizontales avec filtrage (« Tout » + 6 catégories), grandes cartes de plats avec photo, prix en FCFA, restaurant et quartier, note étoile dorée, compteur de « j'aime » et badge « Indisponible ».
+- **Recherche** : insensible aux majuscules et aux accents (`braise` trouve `braisé`), suggestions pendant la saisie (plats et restaurants), résultats avec prix, note et disponibilité, état « Aucun résultat ».
+- **Fiche restaurant et menu** : photo de couverture, description, adresse et quartier, horaires, `Numéro de démonstration`, note et avis, bouton **Suivre / Suivi**, menu en cartes avec disponibilité.
+- **Favoris** : bouton cœur synchronisé sur l'accueil, la recherche, le menu restaurant et l'onglet Favoris (distinct du compteur de « j'aime »), bouton **Tout supprimer** avec boîte de confirmation, mention **Indisponible** sur les plats concernés.
 
-Il n'y a **encore ni données, ni compte utilisateur, ni recherche, ni commande, ni serveur Supabase**. Les écrans Accueil et Profil affichent seulement leur titre ; Panier et Favoris affichent `EmptyState`.
+Limitations actuelles :
+- **Données fictives uniquement** (aucun serveur Supabase branché pour l'instant).
+- **Favoris et état « Suivre » conservés uniquement en mémoire** : ils sont perdus à la fermeture de l'application.
+- Il n'y a **encore ni panier fonctionnel, ni compte utilisateur, ni commande**. Panier et Profil sont encore à l'état de squelette.
+
+## Captures d'écran (étape 2)
+| Accueil | Recherche | Fiche restaurant | Favoris |
+|---|---|---|---|
+| ![Accueil](docs/captures/accueil.png) | ![Recherche](docs/captures/recherche.png) | ![Fiche restaurant](docs/captures/restaurant.png) | ![Favoris](docs/captures/favoris.png) |
 
 ## Technologies
 
@@ -21,6 +33,7 @@ Il n'y a **encore ni données, ni compte utilisateur, ni recherche, ni commande,
 - **Kotlin** (`2.2.10`) et **Jetpack Compose** (BOM `2026.02.01`)
 - **Material 3** et **Material Icons Core** (icônes standard)
 - **Navigation Compose** (`2.10.2`)
+- **Lifecycle ViewModel Compose** (`2.11.1`)
 - **Gradle / AGP** (`9.5.3`), Java `11`, `minSdk = 24`, `compileSdk = 37`, `targetSdk = 37`
 
 ### Prévues pour les prochaines étapes (non installées)
@@ -58,19 +71,19 @@ com.malifood.app/
 │   ├── components/        # Composants réutilisables (LoadingState, EmptyState, ErrorState)
 │   ├── navigation/        # Routes (Destinations.kt) et barre inférieure (MaliFoodNavigation.kt)
 │   └── error/             # Gestion commune des erreurs (à venir)
-├── data/                  # Couche données (à venir)
-│   ├── model/             # Modèles métier (plat, restaurant, commande)
-│   ├── repository/        # Accès aux données utilisé par les ViewModels
-│   └── source/            # Sources fictives, puis Supabase
+├── data/                  # Couche données (données fictives pour l'instant)
+│   ├── model/             # Modèles métier (Category, Restaurant, Dish)
+│   ├── repository/        # CatalogRepository, FakeCatalogRepository, FavoritesRepository
+│   └── source/            # FakeCatalogDataSource (catalogue de démonstration)
 └── feature/               # Écrans découpés par fonctionnalité
     ├── auth/              # Inscription et connexion (à venir)
-    ├── home/              # Accueil (HomeScreen.kt)
-    ├── search/            # Recherche (à venir)
-    ├── restaurant/        # Fiche restaurant et menu côté client (à venir)
-    ├── cart/              # Panier (CartScreen.kt)
+    ├── home/              # Accueil (HomeScreen.kt, HomeViewModel.kt)
+    ├── search/            # Recherche (SearchScreen.kt, SearchViewModel.kt)
+    ├── restaurant/        # Fiche restaurant et menu (RestaurantScreen.kt, RestaurantViewModel.kt)
+    ├── cart/              # Panier (CartScreen.kt, vide pour l'instant)
     ├── order/             # Commande, suivi et historique (à venir)
-    ├── favorites/         # Plats favoris (FavoritesScreen.kt)
-    ├── profile/           # Profil client (ProfileScreen.kt)
+    ├── favorites/         # Plats favoris (FavoritesScreen.kt, FavoritesViewModel.kt)
+    ├── profile/           # Profil client (ProfileScreen.kt, vide pour l'instant)
     ├── candidature/       # Demande pour devenir restaurateur (à venir)
     └── owner/             # Espace du restaurateur approuvé (à venir)
 ```

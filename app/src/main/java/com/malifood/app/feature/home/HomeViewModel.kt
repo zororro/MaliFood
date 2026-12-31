@@ -2,16 +2,20 @@ package com.malifood.app.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.malifood.app.core.error.toCatalogErrorMessageRes
 import com.malifood.app.data.model.Category
 import com.malifood.app.data.model.Dish
 import com.malifood.app.data.model.Restaurant
+import com.malifood.app.data.repository.AppCatalogRepository
 import com.malifood.app.data.repository.CatalogRepository
-import com.malifood.app.data.repository.FakeCatalogRepository
 import com.malifood.app.data.repository.FavoritesRepository
 import com.malifood.app.data.repository.InMemoryFavoritesRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 data class DishItem(
     val dish: Dish,
@@ -34,12 +38,13 @@ sealed interface HomeUiState {
     ) : HomeUiState
 
     data class Error(
-        val message: String? = null
+        val message: String? = null,
+        val messageRes: Int? = null
     ) : HomeUiState
 }
 
 class HomeViewModel(
-    private val catalogRepository: CatalogRepository = FakeCatalogRepository(),
+    private val catalogRepository: CatalogRepository = AppCatalogRepository,
     private val favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository
 ) : ViewModel() {
 
@@ -58,21 +63,25 @@ class HomeViewModel(
 
     fun loadCatalog() {
         _uiState.value = HomeUiState.Loading
-        try {
-            val restaurantsById: Map<String, Restaurant> =
-                catalogRepository.getRestaurants().associateBy { it.id }
-            allCategories = catalogRepository.getCategories()
-            allDishItems = catalogRepository.getDishes().map { dish ->
-                val restaurant = restaurantsById[dish.restaurantId]
-                DishItem(
-                    dish = dish,
-                    restaurantName = restaurant?.name.orEmpty(),
-                    restaurantNeighborhood = restaurant?.neighborhood
-                )
+        viewModelScope.launch {
+            try {
+                val restaurantsById: Map<String, Restaurant> =
+                    catalogRepository.getRestaurants().associateBy { it.id }
+                allCategories = catalogRepository.getCategories()
+                allDishItems = catalogRepository.getDishes().map { dish ->
+                    val restaurant = restaurantsById[dish.restaurantId]
+                    DishItem(
+                        dish = dish,
+                        restaurantName = restaurant?.name.orEmpty(),
+                        restaurantNeighborhood = restaurant?.neighborhood
+                    )
+                }
+                emitFilteredState()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.value = HomeUiState.Error(messageRes = e.toCatalogErrorMessageRes())
             }
-            emitFilteredState()
-        } catch (e: Exception) {
-            _uiState.value = HomeUiState.Error(message = e.message)
         }
     }
 
@@ -108,7 +117,7 @@ class HomeViewModel(
 
     companion object {
         fun factory(
-            catalogRepository: CatalogRepository = FakeCatalogRepository(),
+            catalogRepository: CatalogRepository = AppCatalogRepository,
             favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")

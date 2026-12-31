@@ -5,7 +5,7 @@ import com.malifood.app.data.model.Dish
 import com.malifood.app.data.model.Restaurant
 
 interface CatalogRepository {
-    fun getDishes(): List<Dish>
-    fun getRestaurants(): List<Restaurant>
-    fun getCategories(): List<Category>
+    suspend fun getDishes(): List<Dish>
+    suspend fun getRestaurants(): List<Restaurant>
+    suspend fun getCategories(): List<Category>
 }

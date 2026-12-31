@@ -2,15 +2,19 @@ package com.malifood.app.feature.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.malifood.app.core.error.toCatalogErrorMessageRes
 import com.malifood.app.data.model.Dish
 import com.malifood.app.data.model.Restaurant
+import com.malifood.app.data.repository.AppCatalogRepository
 import com.malifood.app.data.repository.CatalogRepository
-import com.malifood.app.data.repository.FakeCatalogRepository
 import com.malifood.app.data.repository.FavoritesRepository
 import com.malifood.app.data.repository.InMemoryFavoritesRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import java.text.Normalizer
 import java.util.Locale
 
@@ -34,12 +38,13 @@ sealed interface SearchUiState {
     ) : SearchUiState
 
     data class Error(
-        val message: String? = null
+        val message: String? = null,
+        val messageRes: Int? = null
     ) : SearchUiState
 }
 
 class SearchViewModel(
-    private val catalogRepository: CatalogRepository = FakeCatalogRepository(),
+    private val catalogRepository: CatalogRepository = AppCatalogRepository,
     private val favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository
 ) : ViewModel() {
 
@@ -60,20 +65,24 @@ class SearchViewModel(
 
     fun loadCatalog() {
         _uiState.value = SearchUiState.Loading
-        try {
-            allRestaurants = catalogRepository.getRestaurants()
-            val restaurantsById = allRestaurants.associateBy { it.id }
-            allItems = catalogRepository.getDishes().map { dish ->
-                SearchResultItem(
-                    dish = dish,
-                    restaurantName = restaurantsById[dish.restaurantId]?.name.orEmpty()
-                )
+        viewModelScope.launch {
+            try {
+                allRestaurants = catalogRepository.getRestaurants()
+                val restaurantsById = allRestaurants.associateBy { it.id }
+                allItems = catalogRepository.getDishes().map { dish ->
+                    SearchResultItem(
+                        dish = dish,
+                        restaurantName = restaurantsById[dish.restaurantId]?.name.orEmpty()
+                    )
+                }
+                catalogLoaded = true
+                emitSearchState()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                catalogLoaded = false
+                _uiState.value = SearchUiState.Error(messageRes = e.toCatalogErrorMessageRes())
             }
-            catalogLoaded = true
-            emitSearchState()
-        } catch (e: Exception) {
-            catalogLoaded = false
-            _uiState.value = SearchUiState.Error(message = e.message)
         }
     }
 
@@ -160,7 +169,7 @@ class SearchViewModel(
         }
 
         fun factory(
-            catalogRepository: CatalogRepository = FakeCatalogRepository(),
+            catalogRepository: CatalogRepository = AppCatalogRepository,
             favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")

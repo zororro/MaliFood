@@ -7,11 +7,12 @@ Application Android unique pour découvrir des plats, commander et suivre une li
 - **Restaurateurs** : un client peut demander à devenir restaurateur. Après approbation, il gère son restaurant dans la **même application**, avec le **même compte**.
 
 ## État actuel du projet
-Les **étapes 1 (socle)**, **2 (découverte)** et **3 (panier)** sont terminées sur des **données fictives** :
+Les **étapes 1 (socle)**, **2 (découverte)**, **3 (panier)** et **4 (serveur Supabase)** sont terminées :
 - Structure de dossiers `core`, `data`, `feature` en place.
 - Thème clair centralisé `MaliFoodTheme` (palette verte, fond crème, cartes blanches).
 - Barre de navigation inférieure à 4 onglets : **Accueil**, **Panier**, **Favoris**, **Profil** (avec pastille du nombre d'articles sur l'onglet Panier).
 - Composants communs d'état : chargement (`LoadingState`), écran vide (`EmptyState`), erreur avec bouton « Réessayer » (`ErrorState`).
+- **Catalogue lu depuis Supabase** : les catégories, restaurants et plats sont lus en lecture seule depuis PostgreSQL / Postgrest (`supabase-kt`), avec contrôle d'accès par **Row Level Security (RLS)**. Les photos sont encore des ressources locales (`drawable-nodpi`).
 - **Accueil** : en-tête (logo, MaliFood, Bamako), barre de recherche, catégories horizontales avec filtrage (« Tout » + 6 catégories), grandes cartes de plats avec photo, prix en FCFA, restaurant et quartier, note étoile dorée, compteur de « j'aime » et badge « Indisponible ».
 - **Recherche** : insensible aux majuscules et aux accents (`braise` trouve `braisé`), suggestions pendant la saisie (plats et restaurants), résultats avec prix, note et disponibilité, état « Aucun résultat ».
 - **Fiche restaurant et menu** : photo de couverture, description, adresse et quartier, horaires, `Numéro de démonstration`, note et avis, bouton **Suivre / Suivi**, menu en cartes avec disponibilité et bouton **Ajouter au panier** (désactivé si indisponible).
@@ -19,9 +20,10 @@ Les **étapes 1 (socle)**, **2 (découverte)** et **3 (panier)** sont terminées
 - **Panier** : un seul restaurant par panier (boîte de confirmation avant de vider et remplacer), quantités `−` (désactivé à `1`) et `+`, suppression d'une ligne, **Vider le panier** avec confirmation, calcul du sous-total, des frais de livraison (`500 FCFA` si non vide) et du total en FCFA ; le bouton **Passer la commande** affiche un message indiquant que la commande arrivera dans une prochaine version. Sur écran de faible hauteur (paysage ou petit écran), l'en-tête, les articles et le résumé défilent ensemble pour rester accessibles.
 
 Limitations actuelles :
-- **Données fictives uniquement** (aucun serveur Supabase branché pour l'instant).
-- **Panier, favoris et état « Suivre » conservés uniquement en mémoire** : ils sont perdus à la fermeture de l'application.
-- Il n'y a **encore ni commande, ni compte utilisateur, ni serveur**. L'écran **Profil** est encore à l'état de squelette.
+- **Panier, favoris et état « Suivre » sont encore conservés uniquement en mémoire** : ils sont perdus à la fermeture de l'application.
+- Il n'y a **pas encore de compte utilisateur ni de commande**. L'écran **Profil** est encore à l'état de squelette.
+- La lecture du catalogue nécessite une connexion Internet (en cas d'absence de réseau ou d'erreur serveur, un écran d'erreur avec **Réessayer** s'affiche, sans retour silencieux aux données fictives).
+- Les images des plats restent stockées localement dans l'application (pas encore dans Supabase Storage).
 
 ## Captures d'écran (étapes 2 et 3)
 | Accueil | Recherche | Fiche restaurant | Favoris | Panier |
@@ -35,12 +37,35 @@ Limitations actuelles :
 - **Material 3** et **Material Icons Core** (icônes standard)
 - **Navigation Compose** (`2.10.2`)
 - **Lifecycle ViewModel Compose** (`2.11.1`)
+- **Supabase (`supabase-kt`)** : BOM `3.2.2`, `postgrest-kt` (lecture du catalogue)
+- **Ktor Client Android** (`3.2.2`) et **kotlinx-serialization-json** (`1.9.0`)
 - **Gradle / AGP** (`9.5.3`), Java `11`, `minSdk = 24`, `compileSdk = 37`, `targetSdk = 37`
 
 ### Prévues pour les prochaines étapes (non installées)
-- **Coil** pour le chargement des images
-- **Supabase** avec **supabase-kt** (base Postgres, Auth, Storage, règles de sécurité Row Level Security)
+- **Coil** pour le chargement des images distantes
+- **Supabase Auth et Storage** (comptes utilisateurs, stockage privé des documents)
 - Architecture **MVVM** en couches (Écran → ViewModel → Repository → source de données), avec injection de dépendances manuelle au début
+
+## Configuration Supabase (base de données et clés locales)
+
+### 1. Exécuter les deux fichiers SQL dans Supabase
+1. Ouvre ton projet dans le tableau de bord Supabase.
+2. Dans le menu de gauche, va dans **SQL Editor → New query**.
+3. Copie-colle tout le contenu de [`supabase/migrations/001_catalogue.sql`](supabase/migrations/001_catalogue.sql) et clique sur **Run** (crée les tables `categories`, `restaurants` et `dishes`, active RLS et autorise uniquement la lecture `SELECT`).
+4. Ouvre une nouvelle requête (**New query**), copie-colle tout le contenu de [`supabase/seed.sql`](supabase/seed.sql) et clique sur **Run** (insère les 6 catégories, 2 restaurants et 7 plats de démonstration ; relançable sans doublons).
+
+Les requêtes de vérification (lignes, RLS, règles et droits) sont détaillées dans [`supabase/README.md`](supabase/README.md).
+
+### 2. Renseigner `local.properties` (sans jamais le commiter)
+`local.properties` est ignoré par Git. Ajoute à la racine du projet les deux lignes suivantes avec les valeurs de ton projet Supabase (**n'utilise jamais de clé secrète ni `service_role`**) :
+
+```properties
+SUPABASE_URL=
+SUPABASE_PUBLISHABLE_KEY=
+```
+
+### 3. Projet Supabase gratuit en pause
+> **Attention** : un projet Supabase gratuit peut être mis en pause automatiquement après une période d'inactivité. Pense à le **réactiver depuis le tableau de bord Supabase** avant une démonstration ou un test.
 
 ## Installation et lancement (Windows + Android Studio)
 1. **Prérequis** : Android Studio récent, JDK 21 (ou celui fourni avec Android Studio), SDK Android installé, et un émulateur ou un téléphone Android (Android 7.0 / API 24 minimum).
@@ -50,15 +75,11 @@ Limitations actuelles :
    cd MaliFood
    ```
 3. **Ouvrir le projet** dans Android Studio (**File → Open** puis sélectionner le dossier `MaliFood`).
-4. Laisser Android Studio synchroniser Gradle (`local.properties` est généré automatiquement et ignoré par Git).
+4. Laisser Android Studio synchroniser Gradle (`local.properties` est généré automatiquement et ignoré par Git), puis ajouter les deux lignes Supabase indiquées ci-dessus.
 5. **Lancer l'application** avec le bouton **Run** (icône verte) sur un émulateur ou un téléphone branché en USB.
-6. **Compiler en ligne de commande** (facultatif, depuis PowerShell à la racine) :
+6. **Vérifier en ligne de commande** (facultatif, depuis PowerShell à la racine) :
    ```powershell
-   .\gradlew.bat assembleDebug
-   ```
-   Pour lancer aussi l'analyse statique :
-   ```powershell
-   .\gradlew.bat lintDebug
+   .\gradlew.bat testDebugUnitTest assembleDebug lintDebug
    ```
 
 ## Structure des dossiers
@@ -71,11 +92,11 @@ com.malifood.app/
 │   ├── theme/             # Couleurs (Color.kt), thème (Theme.kt), typographie (Type.kt)
 │   ├── components/        # Composants réutilisables (LoadingState, EmptyState, ErrorState)
 │   ├── navigation/        # Routes (Destinations.kt) et barre inférieure (MaliFoodNavigation.kt)
-│   └── error/             # Gestion commune des erreurs (à venir)
-├── data/                  # Couche données (données fictives pour l'instant)
+│   └── error/             # Traduction commune des erreurs (CatalogError.kt)
+├── data/                  # Couche données (lecture catalogue Supabase ; panier/favoris en mémoire)
 │   ├── model/             # Modèles métier (Category, Restaurant, Dish, CartItem)
-│   ├── repository/        # CatalogRepository, FakeCatalogRepository, FavoritesRepository, CartRepository
-│   └── source/            # FakeCatalogDataSource (catalogue de démonstration)
+│   ├── repository/        # CatalogRepository, SupabaseCatalogRepository, FakeCatalogRepository, FavoritesRepository, CartRepository
+│   └── source/            # SupabaseClientProvider, CatalogDtos, FakeCatalogDataSource
 └── feature/               # Écrans découpés par fonctionnalité
     ├── auth/              # Inscription et connexion (à venir)
     ├── home/              # Accueil (HomeScreen.kt, HomeViewModel.kt)
@@ -105,6 +126,6 @@ com.malifood.app/
 
 ## Branches Git
 - **`master`** : branche principale stable contenant l'état validé du projet.
-- **Une branche par étape** : `etape-1-socle`, puis `etape-2-decouverte`, etc. Chaque étape est développée et commitée sur sa propre branche avant d'être relue et fusionnée dans `master` après accord.
+- **Une branche par étape** : `etape-1-socle`, `etape-2-decouverte`, `etape-3-panier`, `etape-4-serveur`, etc. Chaque étape est développée et commitée sur sa propre branche avant d'être relue et fusionnée dans `master` après accord.
 
 Le suivi détaillé des tâches et les notes de relais entre sessions sont dans [SUIVI.md](SUIVI.md). Les règles de développement sont dans [AGENTS.md](AGENTS.md).

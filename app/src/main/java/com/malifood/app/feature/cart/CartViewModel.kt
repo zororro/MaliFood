@@ -3,11 +3,13 @@ package com.malifood.app.feature.cart
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.malifood.app.core.error.toCatalogErrorMessageRes
 import com.malifood.app.data.model.CartState
+import com.malifood.app.data.repository.AppCatalogRepository
 import com.malifood.app.data.repository.CartRepository
 import com.malifood.app.data.repository.CatalogRepository
-import com.malifood.app.data.repository.FakeCatalogRepository
 import com.malifood.app.data.repository.InMemoryCartRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,13 +26,14 @@ sealed interface CartUiState {
     data object Empty : CartUiState
 
     data class Error(
-        val message: String? = null
+        val message: String? = null,
+        val messageRes: Int? = null
     ) : CartUiState
 }
 
 class CartViewModel(
     private val cartRepository: CartRepository = InMemoryCartRepository,
-    private val catalogRepository: CatalogRepository = FakeCatalogRepository()
+    private val catalogRepository: CatalogRepository = AppCatalogRepository
 ) : ViewModel() {
 
     private var restaurantNamesById: Map<String, String> = emptyMap()
@@ -52,13 +55,17 @@ class CartViewModel(
 
     fun loadCatalog() {
         _uiState.value = CartUiState.Loading
-        try {
-            restaurantNamesById = catalogRepository.getRestaurants().associate { it.id to it.name }
-            catalogLoaded = true
-            emitState(cartRepository.cartState.value)
-        } catch (e: Exception) {
-            catalogLoaded = false
-            _uiState.value = CartUiState.Error(message = e.message)
+        viewModelScope.launch {
+            try {
+                restaurantNamesById = catalogRepository.getRestaurants().associate { it.id to it.name }
+                catalogLoaded = true
+                emitState(cartRepository.cartState.value)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                catalogLoaded = false
+                _uiState.value = CartUiState.Error(messageRes = e.toCatalogErrorMessageRes())
+            }
         }
     }
 
@@ -96,7 +103,7 @@ class CartViewModel(
     companion object {
         fun factory(
             cartRepository: CartRepository = InMemoryCartRepository,
-            catalogRepository: CatalogRepository = FakeCatalogRepository()
+            catalogRepository: CatalogRepository = AppCatalogRepository
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {

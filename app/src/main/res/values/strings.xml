@@ -64,4 +64,6 @@
     <string name="cd_decrease_quantity">Diminuer la quantité de %1$s</string>
     <string name="cd_increase_quantity">Augmenter la quantité de %1$s</string>
     <string name="cd_remove_from_cart">Retirer %1$s du panier</string>
+    <string name="error_supabase_not_configured">Configuration Supabase manquante. Renseignez SUPABASE_URL et SUPABASE_PUBLISHABLE_KEY dans local.properties.</string>
+    <string name="error_network_catalog">Impossible de charger le catalogue. Vérifiez votre connexion Internet puis réessayez.</string>
 </resources>

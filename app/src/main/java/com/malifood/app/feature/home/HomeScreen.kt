@@ -2,6 +2,7 @@ package com.malifood.app.feature.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -56,12 +58,14 @@ import java.util.Locale
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
+    onSearchClick: () -> Unit = {},
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.factory())
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     HomeScreenContent(
         uiState = uiState,
+        onSearchClick = onSearchClick,
         onCategorySelected = viewModel::selectCategory,
         onRetry = viewModel::loadCatalog,
         modifier = modifier
@@ -71,6 +75,7 @@ fun HomeScreen(
 @Composable
 private fun HomeScreenContent(
     uiState: HomeUiState,
+    onSearchClick: () -> Unit,
     onCategorySelected: (String?) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
@@ -81,6 +86,7 @@ private fun HomeScreenContent(
             .background(MaterialTheme.colorScheme.background)
     ) {
         HomeHeader()
+        HomeSearchBar(onClick = onSearchClick)
 
         when (uiState) {
             is HomeUiState.Loading -> {
@@ -156,6 +162,41 @@ private fun HomeHeader() {
             )
             Text(
                 text = stringResource(R.string.city_bamako),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeSearchBar(onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp,
+        shadowElevation = 1.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Search,
+                contentDescription = stringResource(R.string.cd_search),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = stringResource(R.string.search_bar_placeholder),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -346,6 +387,7 @@ private fun HomeScreenPreview() {
                 selectedCategoryId = null,
                 dishes = items
             ),
+            onSearchClick = {},
             onCategorySelected = {},
             onRetry = {}
         )

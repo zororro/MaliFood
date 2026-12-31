@@ -23,6 +23,7 @@ import com.malifood.app.feature.cart.CartScreen
 import com.malifood.app.feature.favorites.FavoritesScreen
 import com.malifood.app.feature.home.HomeScreen
 import com.malifood.app.feature.profile.ProfileScreen
+import com.malifood.app.feature.search.SearchScreen
 
 @Composable
 fun MaliFoodNavigation() {
@@ -41,7 +42,8 @@ fun MaliFoodNavigation() {
                 MaliFoodDestination.entries.forEach { destination ->
                     val label = stringResource(destination.labelRes)
                     val selected = currentDestination?.hierarchy?.any {
-                        it.route == destination.route
+                        it.route == destination.route ||
+                            (destination == MaliFoodDestination.HOME && it.route == SEARCH_ROUTE)
                     } == true
 
                     NavigationBarItem(
@@ -84,7 +86,18 @@ fun MaliFoodNavigation() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(MaliFoodDestination.HOME.route) {
-                HomeScreen()
+                HomeScreen(
+                    onSearchClick = {
+                        navController.navigate(SEARCH_ROUTE) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+            composable(SEARCH_ROUTE) {
+                SearchScreen(
+                    onBack = { navController.popBackStack() }
+                )
             }
             composable(MaliFoodDestination.CART.route) {
                 CartScreen()

@@ -96,6 +96,17 @@ object FakeCatalogDataSource {
             isAvailable = false,
             rating = 4.2,
             likesCount = 41
+        ),
+        Dish(
+            id = "dish_spaghetti",
+            restaurantId = "rest_djeneba",
+            categoryId = "cat_pates",
+            name = "Spaghetti maison",
+            priceFcfa = 2000,
+            imageRes = R.drawable.plat_spaghetti,
+            isAvailable = true,
+            rating = 4.6,
+            likesCount = 112
         )
     )
 }

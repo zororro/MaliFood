@@ -5,7 +5,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 ## Où on en est
 - Étape : 2 (découverte)
 - Tâche en cours : aucune
-- Prochaine tâche : 2.3
+- Prochaine tâche : 2.4
 - Branche : `etape-2-decouverte`
 
 ## Tâches de l'étape 1
@@ -23,7 +23,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 |---|---|---|
 | 2.1 | Modèles, données de démonstration, photos | Fait |
 | 2.2 | Accueil : fil des plats et catégories | Fait |
-| 2.3 | Recherche | À faire |
+| 2.3 | Recherche | Fait |
 | 2.4 | Fiche restaurant et menu | À faire |
 | 2.5 | Favoris | À faire |
 | 2.6 | Vérification de l'étape 2 | À faire |
@@ -99,6 +99,19 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Git : commit `feat: accueil avec fil des plats (tâche 2.2)` (sans `.idea/`) et push normal de `etape-2-decouverte` vers `origin` (autorisé par l'utilisateur).
   - Ce qui reste : tâche 2.3 (Recherche).
   - Problèmes : dossier `.idea/` non suivi laissé intact et non commité.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : tâche 2.3 terminée sur la branche `etape-2-decouverte`.
+  - `.gitignore` : ajout de `.idea/` (aucun fichier `.idea/` n'était suivi par Git).
+  - Photos (`Downloads\Image de plat`, originaux intacts) : `spaghetti.jpg` (736×1308) redimensionné à 675×1200 et enregistré dans `app/src/main/res/drawable-nodpi/plat_spaghetti.jpg`. Les deux fichiers `.jfif` ont été convertis temporairement dans le dossier scratch et inspectés visuellement : `brohette.jfif` montre des brochettes de viande et `People Are Sharing...jfif` montre du poisson braisé (ni riz gras ni lasagnes), donc non ajoutés au projet. `plat_remplacement.xml` conservée pour « Riz gras » et « Lasagnes maison ».
+  - Données : `FakeCatalogDataSource.kt` complété avec « Spaghetti maison » (2000 FCFA, catégorie `cat_pates`, « Chez Djénéba », `R.drawable.plat_spaghetti`, note 4.6, 112 j'aime).
+  - Navigation : constante `SEARCH_ROUTE` ajoutée dans `core/navigation/Destinations.kt` et route ajoutée dans `core/navigation/MaliFoodNavigation.kt` ; la barre inférieure conserve strictement les 4 onglets (`HOME`, `CART`, `FAVORITES`, `PROFILE`), avec `HOME` actif pendant la recherche.
+  - Accueil : barre cliquable « Rechercher un plat ou un restaurant » ajoutée sous l'en-tête dans `feature/home/HomeScreen.kt`.
+  - Recherche : création de `feature/search/SearchViewModel.kt` (lit uniquement `CatalogRepository`, normalisation `Normalizer.Form.NFD` ignorant majuscules et accents, suggestions de noms de plats et restaurants, états `Loading`, `Content`, `Empty`, `Error`) et `feature/search/SearchScreen.kt` (flèche retour, champ actif avec focus initial, bouton effacer, suggestions cliquables, cartes de résultats avec photo/nom/prix FCFA/restaurant/note/badge « Indisponible », réutilisation de `LoadingState`, `EmptyState`, `ErrorState`). Pas de recherche vocale, pas de distance, aucune bibliothèque ajoutée.
+  - Ressources : `app/src/main/res/values/strings.xml` complété (aucun texte d'interface ni couleur écrite en dur).
+  - Vérifications exécutées : `.\gradlew.bat assembleDebug --no-daemon` réussi (`BUILD SUCCESSFUL in 1m 20s`, 13 exécutées, 23 `up-to-date`, 0 erreur, 0 avertissement Kotlin). Note : les tests interactifs sur émulateur/téléphone n'ont pas été exécutés ici.
+  - Git : commit `feat: recherche de plats et restaurants (tâche 2.3)` et push normal de `etape-2-decouverte` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : tâche 2.4 (Fiche restaurant et menu).
+  - Problèmes : aucun.
 
 ## Décisions prises
 Aucune pour l'instant.

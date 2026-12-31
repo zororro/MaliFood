@@ -16,4 +16,12 @@
     <string name="restaurant_with_neighborhood">%1$s · %2$s</string>
     <string name="likes_count">%1$d j\'aime</string>
     <string name="cd_logo_malifood">Logo MaliFood</string>
+    <string name="search_bar_placeholder">Rechercher un plat ou un restaurant</string>
+    <string name="search_input_placeholder">Plat ou restaurant…</string>
+    <string name="search_no_results">Aucun résultat</string>
+    <string name="search_prompt">Tapez le nom d\'un plat ou d\'un restaurant</string>
+    <string name="search_suggestions_title">Suggestions</string>
+    <string name="cd_back">Retour</string>
+    <string name="cd_clear_search">Effacer la recherche</string>
+    <string name="cd_search">Rechercher</string>
 </resources>

@@ -13,6 +13,8 @@ import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.malifood.app.R
 
+const val SEARCH_ROUTE = "search"
+
 enum class MaliFoodDestination(
     val route: String,
     @param:StringRes val labelRes: Int,

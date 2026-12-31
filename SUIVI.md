@@ -3,10 +3,10 @@
 Journal partagé entre les agents. À mettre à jour avant et après chaque tâche.
 
 ## Où on en est
-- Étape : 4
+- Étape : 4 (serveur Supabase)
 - Tâche en cours : aucune
-- Prochaine tâche : à définir
-- Branche : `etape-3-panier`
+- Prochaine tâche : 4.2
+- Branche : `etape-4-serveur`
 
 ## Tâches de l'étape 1
 | Tâche | Contenu | Statut |
@@ -34,6 +34,13 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | 3.1 | Logique du panier et bouton « Ajouter » | Fait |
 | 3.2 | Écran Panier | Fait |
 | 3.3 | Vérification de l'étape 3 | Fait |
+
+## Tâches de l'étape 4
+| Tâche | Contenu | Statut |
+|---|---|---|
+| 4.1 | Tables, règles d'accès, données (SQL) | Fait |
+| 4.2 | Connexion de l'application à Supabase (lecture) | À faire |
+| 4.3 | Vérification de l'étape 4 | À faire |
 
 Statuts possibles : À faire, En cours, Fait.
 
@@ -186,6 +193,18 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Documentation : `README.md` mis à jour (étape 3, panier en mémoire perdu à la fermeture, pas encore de commande/compte/serveur, capture `docs/captures/panier.png`).
   - Git : commit `docs: vérification de l'étape 3 (tâche 3.3)` et push normal de `etape-3-panier` vers `origin` (autorisé par l'utilisateur). Aucune fusion effectuée, étape 4 non commencée.
   - Ce qui reste : définir les tâches de l'étape 4 et fusionner `etape-3-panier` après accord utilisateur.
+  - Problèmes : aucun.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : fusion de `etape-3-panier` dans `master` (`68e55d1`, `--no-ff`, poussée sur `origin/master`, aucune branche supprimée) puis tâche 4.1 terminée sur la branche `etape-4-serveur`.
+  - Préparation : `.\gradlew.bat assembleDebug --no-daemon` vérifié avant fusion (`BUILD SUCCESSFUL in 26s`, 36 tâches `up-to-date`), `etape-3-panier` propre et alignée `0/0` sur `origin/etape-3-panier`. Branche `etape-4-serveur` créée depuis `master`.
+  - Fichiers créés :
+    - `supabase/migrations/001_catalogue.sql` : tables `categories`, `restaurants`, `dishes` alignées sur `data/model/`, clés étrangères `on delete restrict`, index FK, contraintes (`price_fcfa > 0`, `rating` 0–5, entiers ≥ 0), colonnes texte `cover_image_name` / `image_name` (noms des drawables locaux sans extension), RLS activée sur les 3 tables, `revoke all` sur `public, anon, authenticated` puis `grant select` uniquement à `anon, authenticated`, règles RLS `SELECT` uniquement (aucune règle d'ajout, modification ou suppression).
+    - `supabase/seed.sql` : mêmes données que `FakeCatalogDataSource.kt` (6 catégories, 2 restaurants, 7 plats), relançable sans doublons (`on conflict (id) do update`).
+    - `supabase/README.md` : procédure d'exécution dans le SQL Editor de Supabase et requêtes de vérification (lignes, RLS activée, règles actives, droits SQL).
+  - Fichiers non modifiés : aucun fichier de l'application Android touché, aucune clé ni aucun mot de passe ajoutés, aucune connexion à Supabase.
+  - **Statut d'exécution** : **SQL non encore exécuté** (aucun test sur une instance PostgreSQL/Supabase effectué ici).
+  - Git : commit `feat: schéma du catalogue Supabase (tâche 4.1)` et push normal de `etape-4-serveur` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : tâche 4.2 (Connexion de l'application à Supabase en lecture).
   - Problèmes : aucun.
 
 ## Décisions prises

@@ -38,7 +38,9 @@ object FakeCatalogDataSource {
             name = "Tacos croustillant",
             priceFcfa = 2000,
             imageRes = R.drawable.plat_tacos,
-            isAvailable = true
+            isAvailable = true,
+            rating = 4.6,
+            likesCount = 128
         ),
         Dish(
             id = "dish_gateau_chocolat",
@@ -47,7 +49,9 @@ object FakeCatalogDataSource {
             name = "Gâteau au chocolat",
             priceFcfa = 1500,
             imageRes = R.drawable.plat_gateau_chocolat,
-            isAvailable = true
+            isAvailable = true,
+            rating = 4.8,
+            likesCount = 94
         ),
         Dish(
             id = "dish_smoothie",
@@ -56,7 +60,9 @@ object FakeCatalogDataSource {
             name = "Smoothie aux fruits",
             priceFcfa = 1000,
             imageRes = R.drawable.plat_smoothie,
-            isAvailable = true
+            isAvailable = true,
+            rating = 4.5,
+            likesCount = 76
         ),
         Dish(
             id = "dish_poulet_braise",
@@ -64,8 +70,10 @@ object FakeCatalogDataSource {
             categoryId = "cat_grillades",
             name = "Poulet braisé",
             priceFcfa = 2500,
-            imageRes = R.drawable.plat_remplacement,
-            isAvailable = true
+            imageRes = R.drawable.plat_poulet_braise,
+            isAvailable = true,
+            rating = 4.7,
+            likesCount = 215
         ),
         Dish(
             id = "dish_riz_gras",
@@ -74,7 +82,9 @@ object FakeCatalogDataSource {
             name = "Riz gras",
             priceFcfa = 2500,
             imageRes = R.drawable.plat_remplacement,
-            isAvailable = true
+            isAvailable = true,
+            rating = 4.4,
+            likesCount = 163
         ),
         Dish(
             id = "dish_lasagnes",
@@ -83,7 +93,9 @@ object FakeCatalogDataSource {
             name = "Lasagnes maison",
             priceFcfa = 2500,
             imageRes = R.drawable.plat_remplacement,
-            isAvailable = false
+            isAvailable = false,
+            rating = 4.2,
+            likesCount = 41
         )
     )
 }

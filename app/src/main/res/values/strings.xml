@@ -7,5 +7,13 @@
     <string name="action_retry">Réessayer</string>
     <string name="empty_cart">Votre panier est vide</string>
     <string name="empty_favorites">Vous n\'avez pas encore de favoris</string>
+    <string name="empty_category">Aucun plat disponible dans cette catégorie</string>
     <string name="error_generic">Une erreur est survenue</string>
+    <string name="city_bamako">Bamako</string>
+    <string name="category_all">Tout</string>
+    <string name="label_unavailable">Indisponible</string>
+    <string name="price_fcfa">%1$s FCFA</string>
+    <string name="restaurant_with_neighborhood">%1$s · %2$s</string>
+    <string name="likes_count">%1$d j\'aime</string>
+    <string name="cd_logo_malifood">Logo MaliFood</string>
 </resources>

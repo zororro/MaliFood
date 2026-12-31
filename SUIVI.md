@@ -5,7 +5,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 ## Où on en est
 - Étape : 2 (découverte)
 - Tâche en cours : aucune
-- Prochaine tâche : 2.2
+- Prochaine tâche : 2.3
 - Branche : `etape-2-decouverte`
 
 ## Tâches de l'étape 1
@@ -22,7 +22,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | Tâche | Contenu | Statut |
 |---|---|---|
 | 2.1 | Modèles, données de démonstration, photos | Fait |
-| 2.2 | Accueil : fil des plats et catégories | À faire |
+| 2.2 | Accueil : fil des plats et catégories | Fait |
 | 2.3 | Recherche | À faire |
 | 2.4 | Fiche restaurant et menu | À faire |
 | 2.5 | Favoris | À faire |
@@ -89,6 +89,16 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Vérifications : `.\gradlew.bat assembleDebug` réussi (`BUILD SUCCESSFUL in 43s`, 0 avertissement Kotlin).
   - Ce qui reste : tâche 2.2 (Accueil : fil des plats et catégories).
   - Problèmes : dossier source nommé `Image de plat` (et logo PNG à la racine de `Downloads`) au lieu de `photos_plats`, signalé dans la réponse.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : reprise après interruption et clôture de la tâche 2.2 sur la branche `etape-2-decouverte`.
+  - État constaté à la reprise : `SUIVI.md` marquait déjà 2.2 « Fait » mais aucun commit n'avait été créé après `52b0154`. Tout le code existant a été conservé sans reset/suppression.
+  - Bibliothèque ajoutée (déjà présente) via `gradle/libs.versions.toml` et `app/build.gradle.kts` : `androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1` (ViewModel dans Compose). Aucune autre bibliothèque.
+  - Photos vérifiées dans `Downloads\Image de plat` : `brohette.jpg` (736×736, poulet rôti/braisé découpé) copiée vers `app/src/main/res/drawable-nodpi/plat_poulet_braise.jpg` (original intact) et associée à « Poulet braisé ». Vérification visuelle confirmant qu'aucun autre `.jpg` ne montre de riz gras ni de lasagnes (`Lazayne.jpg` est un wrap/tacos, `spaghetti.jpg` des spaghetti, `Takos.jpg` un tacos, `dessert.jpg` des smoothies) ; les deux fichiers `.jfif` n'ont pas été ouverts. `plat_remplacement.xml` conservée pour « Riz gras » et « Lasagnes maison ».
+  - Code vérifié : `Dish.kt` (`rating: Double`, `likesCount: Int` séparés), `FakeCatalogDataSource.kt` (6 plats renseignés ; catégorie « Cuisine malienne » vide pour tester `EmptyState`), `feature/home/HomeViewModel.kt` (états `Loading`, `Content`, `Empty`, `Error`, lit uniquement `CatalogRepository`), `feature/home/HomeScreen.kt` (logo + MaliFood + Bamako, catégories avec « Tout », cartes plats avec photo recadrée, prix en FCFA en vert moyen, restaurant + quartier, note avec étoile dorée, « j'aime », mention « Indisponible », réutilisation de `LoadingState`, `EmptyState`, `ErrorState`, aucune couleur ni texte d'interface en dur), `app/src/main/res/values/strings.xml`.
+  - Vérifications exécutées : `.\gradlew.bat assembleDebug --no-daemon` réussi (`BUILD SUCCESSFUL in 18s`, 36 tâches `up-to-date`, 0 erreur). Note : les tests interactifs sur émulateur/téléphone n'ont pas été exécutés ici.
+  - Git : commit `feat: accueil avec fil des plats (tâche 2.2)` (sans `.idea/`) et push normal de `etape-2-decouverte` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : tâche 2.3 (Recherche).
+  - Problèmes : dossier `.idea/` non suivi laissé intact et non commité.
 
 ## Décisions prises
 Aucune pour l'instant.

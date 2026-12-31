@@ -2,6 +2,8 @@ package com.malifood.app.core.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -10,6 +12,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -21,6 +24,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.malifood.app.data.repository.InMemoryCartRepository
 import com.malifood.app.feature.cart.CartScreen
 import com.malifood.app.feature.favorites.FavoritesScreen
 import com.malifood.app.feature.home.HomeScreen
@@ -33,6 +37,7 @@ fun MaliFoodNavigation() {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    val cartState by InMemoryCartRepository.cartState.collectAsState()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -62,14 +67,32 @@ fun MaliFoodNavigation() {
                             }
                         },
                         icon = {
-                            Icon(
-                                imageVector = if (selected) {
-                                    destination.selectedIcon
-                                } else {
-                                    destination.unselectedIcon
-                                },
-                                contentDescription = label
-                            )
+                            val iconContent = @Composable {
+                                Icon(
+                                    imageVector = if (selected) {
+                                        destination.selectedIcon
+                                    } else {
+                                        destination.unselectedIcon
+                                    },
+                                    contentDescription = label
+                                )
+                            }
+                            if (destination == MaliFoodDestination.CART && cartState.totalItemCount > 0) {
+                                BadgedBox(
+                                    badge = {
+                                        Badge(
+                                            containerColor = MaterialTheme.colorScheme.primary,
+                                            contentColor = MaterialTheme.colorScheme.onPrimary
+                                        ) {
+                                            Text(text = cartState.totalItemCount.toString())
+                                        }
+                                    }
+                                ) {
+                                    iconContent()
+                                }
+                            } else {
+                                iconContent()
+                            }
                         },
                         label = { Text(text = label) },
                         colors = NavigationBarItemDefaults.colors(

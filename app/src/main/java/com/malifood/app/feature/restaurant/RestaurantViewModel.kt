@@ -4,9 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.malifood.app.data.model.Dish
 import com.malifood.app.data.model.Restaurant
+import com.malifood.app.data.repository.AddToCartResult
+import com.malifood.app.data.repository.CartRepository
 import com.malifood.app.data.repository.CatalogRepository
 import com.malifood.app.data.repository.FakeCatalogRepository
 import com.malifood.app.data.repository.FavoritesRepository
+import com.malifood.app.data.repository.InMemoryCartRepository
 import com.malifood.app.data.repository.InMemoryFavoritesRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,10 +34,16 @@ sealed interface RestaurantUiState {
     ) : RestaurantUiState
 }
 
+sealed interface CartFeedback {
+    data class Added(val dishName: String) : CartFeedback
+    data object Unavailable : CartFeedback
+}
+
 class RestaurantViewModel(
     private val restaurantId: String,
     private val catalogRepository: CatalogRepository = FakeCatalogRepository(),
-    private val favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository
+    private val favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository,
+    private val cartRepository: CartRepository = InMemoryCartRepository
 ) : ViewModel() {
 
     // État « Suivre » conservé uniquement en mémoire pour l'instant (non persisté).
@@ -44,6 +53,12 @@ class RestaurantViewModel(
 
     private val _uiState = MutableStateFlow<RestaurantUiState>(RestaurantUiState.Loading)
     val uiState: StateFlow<RestaurantUiState> = _uiState.asStateFlow()
+
+    private val _pendingReplacementDish = MutableStateFlow<Dish?>(null)
+    val pendingReplacementDish: StateFlow<Dish?> = _pendingReplacementDish.asStateFlow()
+
+    private val _cartFeedback = MutableStateFlow<CartFeedback?>(null)
+    val cartFeedback: StateFlow<CartFeedback?> = _cartFeedback.asStateFlow()
 
     val favoriteDishIds: StateFlow<Set<String>> = favoritesRepository.favoriteDishIds
 
@@ -80,6 +95,38 @@ class RestaurantViewModel(
         favoritesRepository.toggle(dishId)
     }
 
+    fun addToCart(dish: Dish) {
+        when (cartRepository.add(dish)) {
+            AddToCartResult.Added -> {
+                _cartFeedback.value = CartFeedback.Added(dish.name)
+            }
+            AddToCartResult.Unavailable -> {
+                _cartFeedback.value = CartFeedback.Unavailable
+            }
+            AddToCartResult.DifferentRestaurant -> {
+                _pendingReplacementDish.value = dish
+            }
+        }
+    }
+
+    fun confirmReplaceCart() {
+        val dish = _pendingReplacementDish.value ?: return
+        _pendingReplacementDish.value = null
+        when (cartRepository.add(dish, replaceExistingRestaurant = true)) {
+            AddToCartResult.Added -> _cartFeedback.value = CartFeedback.Added(dish.name)
+            AddToCartResult.Unavailable -> _cartFeedback.value = CartFeedback.Unavailable
+            AddToCartResult.DifferentRestaurant -> Unit
+        }
+    }
+
+    fun cancelReplaceCart() {
+        _pendingReplacementDish.value = null
+    }
+
+    fun clearCartFeedback() {
+        _cartFeedback.value = null
+    }
+
     private fun emitState() {
         val restaurant = currentRestaurant ?: return
         _uiState.value = if (currentDishes.isEmpty()) {
@@ -100,11 +147,17 @@ class RestaurantViewModel(
         fun factory(
             restaurantId: String,
             catalogRepository: CatalogRepository = FakeCatalogRepository(),
-            favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository
+            favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository,
+            cartRepository: CartRepository = InMemoryCartRepository
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return RestaurantViewModel(restaurantId, catalogRepository, favoritesRepository) as T
+                return RestaurantViewModel(
+                    restaurantId,
+                    catalogRepository,
+                    favoritesRepository,
+                    cartRepository
+                ) as T
             }
         }
     }

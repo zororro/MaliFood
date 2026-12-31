@@ -42,4 +42,26 @@
     <string name="clear_favorites_dialog_message">Voulez-vous retirer tous les plats de vos favoris ?</string>
     <string name="action_confirm_clear">Supprimer</string>
     <string name="action_cancel">Annuler</string>
+    <string name="action_add_to_cart">Ajouter au panier</string>
+    <string name="cart_added_confirmation">%1$s ajouté au panier</string>
+    <string name="cart_unavailable_message">Ce plat est indisponible</string>
+    <string name="cart_replace_dialog_title">Changer de restaurant ?</string>
+    <string name="cart_replace_dialog_message">Vider le panier et ajouter ce plat ?</string>
+    <string name="action_replace_cart">Vider et ajouter</string>
+    <string name="cart_title">Mon panier</string>
+    <string name="action_clear_cart">Vider le panier</string>
+    <string name="clear_cart_dialog_title">Vider le panier ?</string>
+    <string name="clear_cart_dialog_message">Voulez-vous retirer tous les plats de votre panier ?</string>
+    <string name="action_confirm_clear_cart">Vider</string>
+    <string name="cart_subtotal">Sous-total</string>
+    <string name="cart_delivery_fee">Livraison</string>
+    <string name="cart_total">Total</string>
+    <string name="action_place_order">Passer la commande</string>
+    <string name="order_coming_soon">La commande sera disponible dans une prochaine version</string>
+    <string name="price_unit_fcfa">%1$s FCFA / unité</string>
+    <string name="symbol_minus">−</string>
+    <string name="symbol_plus">+</string>
+    <string name="cd_decrease_quantity">Diminuer la quantité de %1$s</string>
+    <string name="cd_increase_quantity">Augmenter la quantité de %1$s</string>
+    <string name="cd_remove_from_cart">Retirer %1$s du panier</string>
 </resources>

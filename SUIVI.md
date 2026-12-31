@@ -3,10 +3,10 @@
 Journal partagé entre les agents. À mettre à jour avant et après chaque tâche.
 
 ## Où on en est
-- Étape : 3
+- Étape : 4
 - Tâche en cours : aucune
 - Prochaine tâche : à définir
-- Branche : `etape-2-decouverte`
+- Branche : `etape-3-panier`
 
 ## Tâches de l'étape 1
 | Tâche | Contenu | Statut |
@@ -27,6 +27,13 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | 2.4 | Fiche restaurant et menu | Fait |
 | 2.5 | Favoris | Fait |
 | 2.6 | Vérification de l'étape 2 | Fait |
+
+## Tâches de l'étape 3
+| Tâche | Contenu | Statut |
+|---|---|---|
+| 3.1 | Logique du panier et bouton « Ajouter » | Fait |
+| 3.2 | Écran Panier | Fait |
+| 3.3 | Vérification de l'étape 3 | Fait |
 
 Statuts possibles : À faire, En cours, Fait.
 
@@ -147,6 +154,38 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Documentation : `README.md` mis à jour avec l'état réel (données fictives, favoris et « Suivre » en mémoire uniquement, pas encore de panier ni de compte) et les 4 captures d'écran.
   - Git : commit `docs: vérification de l'étape 2 (tâche 2.6)` et push normal de `etape-2-decouverte` vers `origin` (autorisé par l'utilisateur). Aucune fusion effectuée.
   - Ce qui reste : définir les tâches de l'étape 3 (panier et quantités) et fusionner `etape-2-decouverte` après accord utilisateur.
+  - Problèmes : aucun.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : fusion de `etape-2-decouverte` dans `master` (`daaeffa`, `--no-ff`, poussée sur `origin/master`, aucune branche supprimée) puis tâche 3.1 terminée sur la branche `etape-3-panier`.
+  - Modèle et dépôt : création de `data/model/CartItem.kt` (`CartItem`, `CartState`, `DELIVERY_FEE_FCFA = 500`, montants entiers en FCFA ; panier vide : livraison `0`, total `0`) et `data/repository/CartRepository.kt` (`AddToCartResult`, `CartRepository`, `DefaultCartRepository`, instance unique partagée `InMemoryCartRepository` en mémoire avec `StateFlow`).
+  - Règles appliquées : plat indisponible refusé ; un seul restaurant par panier (demande « Vider le panier et ajouter ce plat ? ») ; sous-total = somme prix × quantités, livraison 500 FCFA, total = sous-total + livraison (0 si vide).
+  - Fiche restaurant : `feature/restaurant/RestaurantViewModel.kt` et `feature/restaurant/RestaurantScreen.kt` complétés avec bouton « Ajouter au panier » (désactivé si indisponible), confirmation `Snackbar`, boîte de dialogue de remplacement de restaurant.
+  - Pastille Panier : `core/navigation/MaliFoodNavigation.kt` affiche le nombre d'articles en pastille (`BadgedBox` / `Badge`) sur l'onglet Panier quand le panier n'est pas vide.
+  - Écran Panier non modifié (prévu en 3.2). Aucune bibliothèque ajoutée. Aucune couleur ni texte d'interface en dur (`strings.xml` complété).
+  - Tests unitaires : création de `app/src/test/java/com/malifood/app/data/repository/CartRepositoryTest.kt` (`CartRepositoryTest` : 7 tests réussis, 0 échec, 0 erreur ; `ExampleUnitTest` : 1 test réussi). `.\gradlew.bat testDebugUnitTest assembleDebug --no-daemon` : `BUILD SUCCESSFUL in 1m 32s`. Note : les tests interactifs sur émulateur/téléphone n'ont pas été exécutés pour 3.1.
+  - Git : commit `feat: logique du panier (tâche 3.1)` et push normal de `etape-3-panier` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : tâche 3.2 (Écran Panier).
+  - Problèmes : aucun.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : tâche 3.2 terminée sur la branche `etape-3-panier`.
+  - ViewModel et écran : création de `feature/cart/CartViewModel.kt` (lit `CartRepository` et résout le nom du restaurant via `CatalogRepository`, garde `decrement` à ≥ 1, expose `Loading`, `Content`, `Empty`, `Error`) et refonte de `feature/cart/CartScreen.kt` (titre « Mon panier », nom du restaurant, « Vider le panier » avec `AlertDialog` de confirmation, liste défilante `LazyColumn(weight(1f))` avec cartes photo/nom/prix unitaire/boutons `−` et `+` avec `−` désactivé à 1/total de ligne/corbeille, résumé et bouton « Passer la commande » fixés en bas et accessibles même sur petit écran, `Snackbar` « La commande sera disponible dans une prochaine version » sans créer de commande, `EmptyState` si vide).
+  - Ressources : `app/src/main/res/values/strings.xml` complété (aucune nouvelle bibliothèque, aucune couleur ni texte en dur).
+  - Tests unitaires et compilation : `.\gradlew.bat testDebugUnitTest assembleDebug --no-daemon` → `BUILD SUCCESSFUL in 1m 2s` (`CartRepositoryTest` : 7/7, `ExampleUnitTest` : 1/1, 0 erreur).
+  - Test sur émulateur (`emulator-5554`) : ajout de 3 plats depuis *Chez Maman Fatou* (`5 500` / `6 000 FCFA`), `+` (`7 500` / `8 000 FCFA`), `−` (`5 500` / `6 000 FCFA`), corbeille (`4 500` / `5 000 FCFA`), clic sur « Passer la commande » (message de version future affiché), « Vider le panier » + confirmation (`Votre panier est vide`). Capture enregistrée et vérifiée visuellement dans `docs/captures/panier.png` (Tacos ×2 + Poulet ×1, `−` désactivé à 1, sous-total `6 500`, livraison `500`, total `7 000 FCFA`, pastille `3`).
+  - Git : commit `feat: écran panier (tâche 3.2)` et push normal de `etape-3-panier` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : tâche 3.3 (Vérification de l'étape 3).
+  - Problèmes : aucun.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : reprise après interruption et tâche 3.3 terminée sur la branche `etape-3-panier` (fin de l'étape 3).
+  - État repris : branche `etape-3-panier` alignée sur `origin/etape-3-panier` (3.1 `ea7d24f` et 3.2 `b68f788` commitées et poussées), seul `SUIVI.md` modifié (3.3 « En cours »), `clean testDebugUnitTest assembleDebug lintDebug` déjà réussi avant interruption (`BUILD SUCCESSFUL in 2m 2s`, 0 erreur Lint).
+  - Audit du code : aucune couleur en dur hors `core/theme/Color.kt`, aucun texte d'interface en dur hors `strings.xml`. Règles vérifiées (totaux en FCFA entiers, double appui sur « Ajouter », confirmation de changement de restaurant, refus des plats indisponibles).
+  - Défaut réel trouvé et corrigé dans `feature/cart/CartScreen.kt` : sur hauteur réduite (paysage et petit écran `720x1280` à `420dpi`), l'en-tête fixe, le résumé `CartSummaryFooter` fixé en bas et la barre de navigation masquaient la liste des articles. Correction via `BoxWithConstraints` : lorsque `maxHeight < 520.dp`, l'en-tête (`CartHeader`), les cartes d'articles et le résumé défilent ensemble dans un seul `LazyColumn` ; en portrait normal, le résumé reste fixé en bas.
+  - Vérifications après correction :
+    - `.\gradlew.bat testDebugUnitTest assembleDebug lintDebug --no-daemon` : `BUILD SUCCESSFUL in 2m 7s` (`CartRepositoryTest` : 7/7, `ExampleUnitTest` : 1/1, Lint : **0 erreur**, 17 avertissements préexistants inchangés : `RedundantLabel` dans `AndroidManifest.xml`, `VectorRaster` sur `plat_remplacement.xml`, 6 `GradleDependency` + 1 `NewerVersionAvailable` dans `libs.versions.toml`, `PluralsCandidate` dans `strings.xml`, 7 `UnusedResources` dans `colors.xml` ; 0 avertissement sur `CartScreen.kt`).
+    - Émulateur (`emulator-5554`) avec 4 articles ajoutés depuis *Chez Maman Fatou* (double appui *Tacos croustillant* → 2, *Smoothie aux fruits* → 1, *Poulet braisé* → 1 ; sous-total `7 500`, livraison `500`, total `8 000 FCFA`, pastille `4`) : vérifié visuellement en **portrait normal** (`1080x2400`), **paysage** (haut avec en-tête + cartes et bas jusqu'au total et bouton « Passer la commande » complets), **petit écran `720x1280`** (haut et bas avec `−`/`+`, totaux et bouton complets) et **texte agrandi `font_scale = 1.5`** (lisible sans chevauchement). Tous les réglages remis à l'origine (`1080x2400`, densité `420`, `font_scale = 1.0`, portrait).
+  - Documentation : `README.md` mis à jour (étape 3, panier en mémoire perdu à la fermeture, pas encore de commande/compte/serveur, capture `docs/captures/panier.png`).
+  - Git : commit `docs: vérification de l'étape 3 (tâche 3.3)` et push normal de `etape-3-panier` vers `origin` (autorisé par l'utilisateur). Aucune fusion effectuée, étape 4 non commencée.
+  - Ce qui reste : définir les tâches de l'étape 4 et fusionner `etape-3-panier` après accord utilisateur.
   - Problèmes : aucun.
 
 ## Décisions prises

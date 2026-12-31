@@ -18,7 +18,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -65,11 +67,14 @@ fun RestaurantScreen(
     )
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val favoriteDishIds by viewModel.favoriteDishIds.collectAsState()
 
     RestaurantScreenContent(
         uiState = uiState,
+        favoriteDishIds = favoriteDishIds,
         onBack = onBack,
         onToggleFollow = viewModel::toggleFollow,
+        onToggleFavorite = viewModel::toggleFavorite,
         onRetry = viewModel::loadRestaurant,
         modifier = modifier
     )
@@ -78,8 +83,10 @@ fun RestaurantScreen(
 @Composable
 private fun RestaurantScreenContent(
     uiState: RestaurantUiState,
+    favoriteDishIds: Set<String>,
     onBack: () -> Unit,
     onToggleFollow: () -> Unit,
+    onToggleFavorite: (String) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -181,6 +188,8 @@ private fun RestaurantScreenContent(
                     ) { dish ->
                         MenuDishCard(
                             dish = dish,
+                            isFavorite = dish.id in favoriteDishIds,
+                            onToggleFavorite = { onToggleFavorite(dish.id) },
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
                     }
@@ -315,6 +324,8 @@ private fun RestaurantHeader(
 @Composable
 private fun MenuDishCard(
     dish: Dish,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val formattedPrice = NumberFormat.getIntegerInstance(Locale.FRANCE).format(dish.priceFcfa)
@@ -387,6 +398,26 @@ private fun MenuDishCard(
                     )
                 }
             }
+
+            IconButton(onClick = onToggleFavorite) {
+                Icon(
+                    imageVector = if (isFavorite) {
+                        Icons.Filled.Favorite
+                    } else {
+                        Icons.Outlined.FavoriteBorder
+                    },
+                    contentDescription = if (isFavorite) {
+                        stringResource(R.string.cd_remove_favorite, dish.name)
+                    } else {
+                        stringResource(R.string.cd_add_favorite, dish.name)
+                    },
+                    tint = if (isFavorite) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+            }
         }
     }
 }
@@ -403,8 +434,10 @@ private fun RestaurantScreenPreview() {
                 dishes = dishes,
                 isFollowing = false
             ),
+            favoriteDishIds = setOf(dishes.first().id),
             onBack = {},
             onToggleFollow = {},
+            onToggleFavorite = {},
             onRetry = {}
         )
     }

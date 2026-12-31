@@ -35,4 +35,11 @@
     <string name="reviews_count">%1$d avis</string>
     <string name="empty_menu">Aucun plat au menu pour le moment</string>
     <string name="error_restaurant_not_found">Restaurant introuvable</string>
+    <string name="cd_add_favorite">Ajouter %1$s aux favoris</string>
+    <string name="cd_remove_favorite">Retirer %1$s des favoris</string>
+    <string name="action_clear_favorites">Tout supprimer</string>
+    <string name="clear_favorites_dialog_title">Tout supprimer ?</string>
+    <string name="clear_favorites_dialog_message">Voulez-vous retirer tous les plats de vos favoris ?</string>
+    <string name="action_confirm_clear">Supprimer</string>
+    <string name="action_cancel">Annuler</string>
 </resources>

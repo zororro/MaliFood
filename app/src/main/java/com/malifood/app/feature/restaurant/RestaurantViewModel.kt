@@ -6,6 +6,8 @@ import com.malifood.app.data.model.Dish
 import com.malifood.app.data.model.Restaurant
 import com.malifood.app.data.repository.CatalogRepository
 import com.malifood.app.data.repository.FakeCatalogRepository
+import com.malifood.app.data.repository.FavoritesRepository
+import com.malifood.app.data.repository.InMemoryFavoritesRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,7 +33,8 @@ sealed interface RestaurantUiState {
 
 class RestaurantViewModel(
     private val restaurantId: String,
-    private val catalogRepository: CatalogRepository = FakeCatalogRepository()
+    private val catalogRepository: CatalogRepository = FakeCatalogRepository(),
+    private val favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository
 ) : ViewModel() {
 
     // État « Suivre » conservé uniquement en mémoire pour l'instant (non persisté).
@@ -41,6 +44,8 @@ class RestaurantViewModel(
 
     private val _uiState = MutableStateFlow<RestaurantUiState>(RestaurantUiState.Loading)
     val uiState: StateFlow<RestaurantUiState> = _uiState.asStateFlow()
+
+    val favoriteDishIds: StateFlow<Set<String>> = favoritesRepository.favoriteDishIds
 
     init {
         loadRestaurant()
@@ -71,6 +76,10 @@ class RestaurantViewModel(
         emitState()
     }
 
+    fun toggleFavorite(dishId: String) {
+        favoritesRepository.toggle(dishId)
+    }
+
     private fun emitState() {
         val restaurant = currentRestaurant ?: return
         _uiState.value = if (currentDishes.isEmpty()) {
@@ -90,11 +99,12 @@ class RestaurantViewModel(
     companion object {
         fun factory(
             restaurantId: String,
-            catalogRepository: CatalogRepository = FakeCatalogRepository()
+            catalogRepository: CatalogRepository = FakeCatalogRepository(),
+            favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return RestaurantViewModel(restaurantId, catalogRepository) as T
+                return RestaurantViewModel(restaurantId, catalogRepository, favoritesRepository) as T
             }
         }
     }

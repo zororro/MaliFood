@@ -18,16 +18,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,11 +66,14 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.factory())
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val favoriteDishIds by viewModel.favoriteDishIds.collectAsState()
 
     HomeScreenContent(
         uiState = uiState,
+        favoriteDishIds = favoriteDishIds,
         onSearchClick = onSearchClick,
         onRestaurantClick = onRestaurantClick,
+        onToggleFavorite = viewModel::toggleFavorite,
         onCategorySelected = viewModel::selectCategory,
         onRetry = viewModel::loadCatalog,
         modifier = modifier
@@ -77,8 +83,10 @@ fun HomeScreen(
 @Composable
 private fun HomeScreenContent(
     uiState: HomeUiState,
+    favoriteDishIds: Set<String>,
     onSearchClick: () -> Unit,
     onRestaurantClick: (String) -> Unit,
+    onToggleFavorite: (String) -> Unit,
     onCategorySelected: (String?) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
@@ -133,6 +141,8 @@ private fun HomeScreenContent(
                     ) { item ->
                         DishCard(
                             item = item,
+                            isFavorite = item.dish.id in favoriteDishIds,
+                            onToggleFavorite = { onToggleFavorite(item.dish.id) },
                             onRestaurantClick = { onRestaurantClick(item.dish.restaurantId) }
                         )
                     }
@@ -252,6 +262,8 @@ private fun CategoryRow(
 @Composable
 private fun DishCard(
     item: DishItem,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
     onRestaurantClick: () -> Unit
 ) {
     val dish = item.dish
@@ -289,6 +301,33 @@ private fun DishCard(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(8.dp)
+                ) {
+                    IconButton(onClick = onToggleFavorite) {
+                        Icon(
+                            imageVector = if (isFavorite) {
+                                Icons.Filled.Favorite
+                            } else {
+                                Icons.Outlined.FavoriteBorder
+                            },
+                            contentDescription = if (isFavorite) {
+                                stringResource(R.string.cd_remove_favorite, dish.name)
+                            } else {
+                                stringResource(R.string.cd_add_favorite, dish.name)
+                            },
+                            tint = if (isFavorite) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
+                }
                 if (!dish.isAvailable) {
                     Surface(
                         color = MaterialTheme.colorScheme.error,
@@ -399,8 +438,10 @@ private fun HomeScreenPreview() {
                 selectedCategoryId = null,
                 dishes = items
             ),
+            favoriteDishIds = setOf(FakeCatalogDataSource.dishes.first().id),
             onSearchClick = {},
             onRestaurantClick = {},
+            onToggleFavorite = {},
             onCategorySelected = {},
             onRetry = {}
         )

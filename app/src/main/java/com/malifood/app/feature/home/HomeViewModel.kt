@@ -7,6 +7,8 @@ import com.malifood.app.data.model.Dish
 import com.malifood.app.data.model.Restaurant
 import com.malifood.app.data.repository.CatalogRepository
 import com.malifood.app.data.repository.FakeCatalogRepository
+import com.malifood.app.data.repository.FavoritesRepository
+import com.malifood.app.data.repository.InMemoryFavoritesRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,7 +39,8 @@ sealed interface HomeUiState {
 }
 
 class HomeViewModel(
-    private val catalogRepository: CatalogRepository = FakeCatalogRepository()
+    private val catalogRepository: CatalogRepository = FakeCatalogRepository(),
+    private val favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository
 ) : ViewModel() {
 
     private var allCategories: List<Category> = emptyList()
@@ -46,6 +49,8 @@ class HomeViewModel(
 
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+
+    val favoriteDishIds: StateFlow<Set<String>> = favoritesRepository.favoriteDishIds
 
     init {
         loadCatalog()
@@ -76,6 +81,10 @@ class HomeViewModel(
         emitFilteredState()
     }
 
+    fun toggleFavorite(dishId: String) {
+        favoritesRepository.toggle(dishId)
+    }
+
     private fun emitFilteredState() {
         val filtered = if (selectedCategoryId == null) {
             allDishItems
@@ -99,11 +108,12 @@ class HomeViewModel(
 
     companion object {
         fun factory(
-            catalogRepository: CatalogRepository = FakeCatalogRepository()
+            catalogRepository: CatalogRepository = FakeCatalogRepository(),
+            favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return HomeViewModel(catalogRepository) as T
+                return HomeViewModel(catalogRepository, favoritesRepository) as T
             }
         }
     }

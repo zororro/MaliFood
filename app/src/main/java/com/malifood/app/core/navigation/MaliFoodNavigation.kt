@@ -129,7 +129,13 @@ fun MaliFoodNavigation() {
                 CartScreen()
             }
             composable(MaliFoodDestination.FAVORITES.route) {
-                FavoritesScreen()
+                FavoritesScreen(
+                    onRestaurantClick = { restaurantId ->
+                        navController.navigate(restaurantRoute(restaurantId)) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
             }
             composable(MaliFoodDestination.PROFILE.route) {
                 ProfileScreen()

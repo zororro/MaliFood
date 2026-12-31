@@ -22,8 +22,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -71,6 +73,7 @@ fun SearchScreen(
     viewModel: SearchViewModel = viewModel(factory = SearchViewModel.factory())
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val favoriteDishIds by viewModel.favoriteDishIds.collectAsState()
     val query = when (val state = uiState) {
         is SearchUiState.Content -> state.query
         is SearchUiState.Empty -> state.query
@@ -80,8 +83,10 @@ fun SearchScreen(
     SearchScreenContent(
         query = query,
         uiState = uiState,
+        favoriteDishIds = favoriteDishIds,
         onBack = onBack,
         onRestaurantClick = onRestaurantClick,
+        onToggleFavorite = viewModel::toggleFavorite,
         onQueryChange = viewModel::onQueryChange,
         onClearQuery = viewModel::clearQuery,
         onSuggestionSelected = viewModel::onSuggestionSelected,
@@ -94,8 +99,10 @@ fun SearchScreen(
 private fun SearchScreenContent(
     query: String,
     uiState: SearchUiState,
+    favoriteDishIds: Set<String>,
     onBack: () -> Unit,
     onRestaurantClick: (String) -> Unit,
+    onToggleFavorite: (String) -> Unit,
     onQueryChange: (String) -> Unit,
     onClearQuery: () -> Unit,
     onSuggestionSelected: (String) -> Unit,
@@ -240,6 +247,8 @@ private fun SearchScreenContent(
                         ) { item ->
                             SearchResultCard(
                                 item = item,
+                                isFavorite = item.dish.id in favoriteDishIds,
+                                onToggleFavorite = { onToggleFavorite(item.dish.id) },
                                 onRestaurantClick = { onRestaurantClick(item.dish.restaurantId) }
                             )
                         }
@@ -291,6 +300,8 @@ private fun SuggestionRow(
 @Composable
 private fun SearchResultCard(
     item: SearchResultItem,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
     onRestaurantClick: () -> Unit
 ) {
     val dish = item.dish
@@ -393,6 +404,26 @@ private fun SearchResultCard(
                     }
                 }
             }
+
+            IconButton(onClick = onToggleFavorite) {
+                Icon(
+                    imageVector = if (isFavorite) {
+                        Icons.Filled.Favorite
+                    } else {
+                        Icons.Outlined.FavoriteBorder
+                    },
+                    contentDescription = if (isFavorite) {
+                        stringResource(R.string.cd_remove_favorite, dish.name)
+                    } else {
+                        stringResource(R.string.cd_add_favorite, dish.name)
+                    },
+                    tint = if (isFavorite) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+            }
         }
     }
 }
@@ -416,8 +447,10 @@ private fun SearchScreenPreview() {
                 results = sampleResults,
                 showSuggestions = true
             ),
+            favoriteDishIds = setOf(FakeCatalogDataSource.dishes.first().id),
             onBack = {},
             onRestaurantClick = {},
+            onToggleFavorite = {},
             onQueryChange = {},
             onClearQuery = {},
             onSuggestionSelected = {},

@@ -5,7 +5,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 ## Où on en est
 - Étape : 2 (découverte)
 - Tâche en cours : aucune
-- Prochaine tâche : 2.5
+- Prochaine tâche : 2.6
 - Branche : `etape-2-decouverte`
 
 ## Tâches de l'étape 1
@@ -25,7 +25,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | 2.2 | Accueil : fil des plats et catégories | Fait |
 | 2.3 | Recherche | Fait |
 | 2.4 | Fiche restaurant et menu | Fait |
-| 2.5 | Favoris | À faire |
+| 2.5 | Favoris | Fait |
 | 2.6 | Vérification de l'étape 2 | À faire |
 
 Statuts possibles : À faire, En cours, Fait.
@@ -122,6 +122,18 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Vérifications exécutées : `.\gradlew.bat assembleDebug --no-daemon` réussi (`BUILD SUCCESSFUL in 1m 9s`, 13 exécutées, 23 `up-to-date`, 0 erreur, 0 avertissement Kotlin). Note : les tests interactifs sur émulateur/téléphone n'ont pas été exécutés ici.
   - Git : commit `feat: fiche restaurant et menu (tâche 2.4)` et push normal de `etape-2-decouverte` vers `origin` (autorisé par l'utilisateur).
   - Ce qui reste : tâche 2.5 (Favoris).
+  - Problèmes : aucun.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : tâche 2.5 terminée sur la branche `etape-2-decouverte`.
+  - Dépôt partagé : création de `data/repository/FavoritesRepository.kt` (interface `FavoritesRepository` + singleton `InMemoryFavoritesRepository` avec `StateFlow<Set<String>>`, méthodes `add`, `remove`, `toggle`, `clear`).
+  - Point important : les favoris sont conservés **en mémoire uniquement** (perdus à la fermeture de l'application).
+  - Synchronisation entre écrans : `HomeViewModel`, `SearchViewModel` et `RestaurantViewModel` injectent `InMemoryFavoritesRepository` par défaut, exposent `favoriteDishIds` et `toggleFavorite`. Bouton cœur ajouté sur `HomeScreen`, `SearchScreen` et `RestaurantScreen` (distinct du compteur de « j'aime » sur l'accueil), avec descriptions d'accessibilité dynamiques (`cd_add_favorite`, `cd_remove_favorite`).
+  - Écran Favoris : création de `feature/favorites/FavoritesViewModel.kt` (collecte `favoriteDishIds`, lit le catalogue via `CatalogRepository`, états `Loading`, `Content`, `Empty`, `Error`) et refonte de `feature/favorites/FavoritesScreen.kt` (cartes avec photo/nom/prix FCFA vert/restaurant, cœur qui retire le plat, clic sur plat ou restaurant qui ouvre la fiche restaurant, bouton « Tout supprimer » avec boîte de confirmation `AlertDialog`, `EmptyState` quand la liste est vide).
+  - Navigation : `FavoritesScreen` branché sur `restaurantRoute(restaurantId)` dans `core/navigation/MaliFoodNavigation.kt`.
+  - Ressources : `app/src/main/res/values/strings.xml` complété (aucune couleur ni texte d'interface en dur, aucune nouvelle bibliothèque).
+  - Vérifications exécutées : `.\gradlew.bat assembleDebug --no-daemon` réussi (`BUILD SUCCESSFUL in 1m 3s`, 12 exécutées, 24 `up-to-date`, 0 erreur, 0 avertissement Kotlin). Note : les tests interactifs sur émulateur/téléphone n'ont pas été exécutés ici.
+  - Git : commit `feat: favoris (tâche 2.5)` et push normal de `etape-2-decouverte` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : tâche 2.6 (Vérification de l'étape 2).
   - Problèmes : aucun.
 
 ## Décisions prises

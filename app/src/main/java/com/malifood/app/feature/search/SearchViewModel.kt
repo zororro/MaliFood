@@ -6,6 +6,8 @@ import com.malifood.app.data.model.Dish
 import com.malifood.app.data.model.Restaurant
 import com.malifood.app.data.repository.CatalogRepository
 import com.malifood.app.data.repository.FakeCatalogRepository
+import com.malifood.app.data.repository.FavoritesRepository
+import com.malifood.app.data.repository.InMemoryFavoritesRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,7 +39,8 @@ sealed interface SearchUiState {
 }
 
 class SearchViewModel(
-    private val catalogRepository: CatalogRepository = FakeCatalogRepository()
+    private val catalogRepository: CatalogRepository = FakeCatalogRepository(),
+    private val favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository
 ) : ViewModel() {
 
     private var allRestaurants: List<Restaurant> = emptyList()
@@ -48,6 +51,8 @@ class SearchViewModel(
 
     private val _uiState = MutableStateFlow<SearchUiState>(SearchUiState.Loading)
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
+
+    val favoriteDishIds: StateFlow<Set<String>> = favoritesRepository.favoriteDishIds
 
     init {
         loadCatalog()
@@ -94,6 +99,10 @@ class SearchViewModel(
         if (catalogLoaded) {
             emitSearchState()
         }
+    }
+
+    fun toggleFavorite(dishId: String) {
+        favoritesRepository.toggle(dishId)
     }
 
     private fun emitSearchState() {
@@ -151,11 +160,12 @@ class SearchViewModel(
         }
 
         fun factory(
-            catalogRepository: CatalogRepository = FakeCatalogRepository()
+            catalogRepository: CatalogRepository = FakeCatalogRepository(),
+            favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return SearchViewModel(catalogRepository) as T
+                return SearchViewModel(catalogRepository, favoritesRepository) as T
             }
         }
     }

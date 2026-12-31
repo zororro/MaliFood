@@ -5,7 +5,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 ## Où on en est
 - Étape : 3 (panier)
 - Tâche en cours : aucune
-- Prochaine tâche : 3.2
+- Prochaine tâche : 3.3
 - Branche : `etape-3-panier`
 
 ## Tâches de l'étape 1
@@ -32,7 +32,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | Tâche | Contenu | Statut |
 |---|---|---|
 | 3.1 | Logique du panier et bouton « Ajouter » | Fait |
-| 3.2 | Écran Panier | À faire |
+| 3.2 | Écran Panier | Fait |
 | 3.3 | Vérification de l'étape 3 | À faire |
 
 Statuts possibles : À faire, En cours, Fait.
@@ -165,6 +165,15 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Tests unitaires : création de `app/src/test/java/com/malifood/app/data/repository/CartRepositoryTest.kt` (`CartRepositoryTest` : 7 tests réussis, 0 échec, 0 erreur ; `ExampleUnitTest` : 1 test réussi). `.\gradlew.bat testDebugUnitTest assembleDebug --no-daemon` : `BUILD SUCCESSFUL in 1m 32s`. Note : les tests interactifs sur émulateur/téléphone n'ont pas été exécutés pour 3.1.
   - Git : commit `feat: logique du panier (tâche 3.1)` et push normal de `etape-3-panier` vers `origin` (autorisé par l'utilisateur).
   - Ce qui reste : tâche 3.2 (Écran Panier).
+  - Problèmes : aucun.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : tâche 3.2 terminée sur la branche `etape-3-panier`.
+  - ViewModel et écran : création de `feature/cart/CartViewModel.kt` (lit `CartRepository` et résout le nom du restaurant via `CatalogRepository`, garde `decrement` à ≥ 1, expose `Loading`, `Content`, `Empty`, `Error`) et refonte de `feature/cart/CartScreen.kt` (titre « Mon panier », nom du restaurant, « Vider le panier » avec `AlertDialog` de confirmation, liste défilante `LazyColumn(weight(1f))` avec cartes photo/nom/prix unitaire/boutons `−` et `+` avec `−` désactivé à 1/total de ligne/corbeille, résumé et bouton « Passer la commande » fixés en bas et accessibles même sur petit écran, `Snackbar` « La commande sera disponible dans une prochaine version » sans créer de commande, `EmptyState` si vide).
+  - Ressources : `app/src/main/res/values/strings.xml` complété (aucune nouvelle bibliothèque, aucune couleur ni texte en dur).
+  - Tests unitaires et compilation : `.\gradlew.bat testDebugUnitTest assembleDebug --no-daemon` → `BUILD SUCCESSFUL in 1m 2s` (`CartRepositoryTest` : 7/7, `ExampleUnitTest` : 1/1, 0 erreur).
+  - Test sur émulateur (`emulator-5554`) : ajout de 3 plats depuis *Chez Maman Fatou* (`5 500` / `6 000 FCFA`), `+` (`7 500` / `8 000 FCFA`), `−` (`5 500` / `6 000 FCFA`), corbeille (`4 500` / `5 000 FCFA`), clic sur « Passer la commande » (message de version future affiché), « Vider le panier » + confirmation (`Votre panier est vide`). Capture enregistrée et vérifiée visuellement dans `docs/captures/panier.png` (Tacos ×2 + Poulet ×1, `−` désactivé à 1, sous-total `6 500`, livraison `500`, total `7 000 FCFA`, pastille `3`).
+  - Git : commit `feat: écran panier (tâche 3.2)` et push normal de `etape-3-panier` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : tâche 3.3 (Vérification de l'étape 3).
   - Problèmes : aucun.
 
 ## Décisions prises

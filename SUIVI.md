@@ -3,10 +3,10 @@
 Journal partagé entre les agents. À mettre à jour avant et après chaque tâche.
 
 ## Où on en est
-- Étape : 2
+- Étape : 3
 - Tâche en cours : aucune
 - Prochaine tâche : à définir
-- Branche : `etape-1-socle`
+- Branche : `etape-2-decouverte`
 
 ## Tâches de l'étape 1
 | Tâche | Contenu | Statut |
@@ -17,6 +17,16 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | 1.4 | Barre de navigation reliant les quatre écrans | Fait |
 | 1.5 | Composants communs : chargement, liste vide, erreur | Fait |
 | 1.6 | Vérification complète et `README.md` du projet | Fait |
+
+## Tâches de l'étape 2
+| Tâche | Contenu | Statut |
+|---|---|---|
+| 2.1 | Modèles, données de démonstration, photos | Fait |
+| 2.2 | Accueil : fil des plats et catégories | Fait |
+| 2.3 | Recherche | Fait |
+| 2.4 | Fiche restaurant et menu | Fait |
+| 2.5 | Favoris | Fait |
+| 2.6 | Vérification de l'étape 2 | Fait |
 
 Statuts possibles : À faire, En cours, Fait.
 
@@ -68,6 +78,75 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
     - Textes visibles en dur hors `strings.xml` : aucun dans les fichiers `.kt`.
     - Secrets ou `local.properties` suivis par Git : aucun.
   - Ce qui reste : tests manuels sur téléphone/émulateur par l'utilisateur, fusion éventuelle de `etape-1-socle` (non faite), puis définition des tâches de l'étape 2.
+  - Problèmes : aucun.
+
+- **2026-12-30 — Antigravity (Gemini Helium)** : fusion de `etape-1-socle` dans `master` (après accord utilisateur) et tâche 2.1 terminée sur la branche `etape-2-decouverte`.
+  - Git : `etape-1-socle` fusionnée en fast-forward dans `master` et poussée sur `origin/master` (`0a381ba`) ; branche `etape-2-decouverte` créée depuis `master`.
+  - Ressources créées dans `app/src/main/res/drawable-nodpi/` (sources trouvées dans `Downloads\Image de plat\` et racine `Downloads\` au lieu de `Downloads\photos_plats\`) : `plat_smoothie.jpg` (736×1104), `plat_gateau_chocolat.jpg` (682×1024), `plat_tacos.jpg` (736×736), `logo_malifood.png` (redimensionné de 1254×1254 à 1200×1200, original intact), `plat_remplacement.xml` (vecteur aux couleurs du thème). Les 4 images sources ont été ouvertes et vérifiées visuellement.
+  - Fichiers créés : `data/model/{Category,Restaurant,Dish}.kt`, `data/source/FakeCatalogDataSource.kt`, `data/repository/{CatalogRepository,FakeCatalogRepository}.kt`.
+  - Fichiers modifiés : `SUIVI.md` (ajout du tableau de l'étape 2, tâche 2.1 « Fait », note de relais).
+  - Aucun écran modifié, aucune bibliothèque ajoutée.
+  - Vérifications : `.\gradlew.bat assembleDebug` réussi (`BUILD SUCCESSFUL in 43s`, 0 avertissement Kotlin).
+  - Ce qui reste : tâche 2.2 (Accueil : fil des plats et catégories).
+  - Problèmes : dossier source nommé `Image de plat` (et logo PNG à la racine de `Downloads`) au lieu de `photos_plats`, signalé dans la réponse.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : reprise après interruption et clôture de la tâche 2.2 sur la branche `etape-2-decouverte`.
+  - État constaté à la reprise : `SUIVI.md` marquait déjà 2.2 « Fait » mais aucun commit n'avait été créé après `52b0154`. Tout le code existant a été conservé sans reset/suppression.
+  - Bibliothèque ajoutée (déjà présente) via `gradle/libs.versions.toml` et `app/build.gradle.kts` : `androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1` (ViewModel dans Compose). Aucune autre bibliothèque.
+  - Photos vérifiées dans `Downloads\Image de plat` : `brohette.jpg` (736×736, poulet rôti/braisé découpé) copiée vers `app/src/main/res/drawable-nodpi/plat_poulet_braise.jpg` (original intact) et associée à « Poulet braisé ». Vérification visuelle confirmant qu'aucun autre `.jpg` ne montre de riz gras ni de lasagnes (`Lazayne.jpg` est un wrap/tacos, `spaghetti.jpg` des spaghetti, `Takos.jpg` un tacos, `dessert.jpg` des smoothies) ; les deux fichiers `.jfif` n'ont pas été ouverts. `plat_remplacement.xml` conservée pour « Riz gras » et « Lasagnes maison ».
+  - Code vérifié : `Dish.kt` (`rating: Double`, `likesCount: Int` séparés), `FakeCatalogDataSource.kt` (6 plats renseignés ; catégorie « Cuisine malienne » vide pour tester `EmptyState`), `feature/home/HomeViewModel.kt` (états `Loading`, `Content`, `Empty`, `Error`, lit uniquement `CatalogRepository`), `feature/home/HomeScreen.kt` (logo + MaliFood + Bamako, catégories avec « Tout », cartes plats avec photo recadrée, prix en FCFA en vert moyen, restaurant + quartier, note avec étoile dorée, « j'aime », mention « Indisponible », réutilisation de `LoadingState`, `EmptyState`, `ErrorState`, aucune couleur ni texte d'interface en dur), `app/src/main/res/values/strings.xml`.
+  - Vérifications exécutées : `.\gradlew.bat assembleDebug --no-daemon` réussi (`BUILD SUCCESSFUL in 18s`, 36 tâches `up-to-date`, 0 erreur). Note : les tests interactifs sur émulateur/téléphone n'ont pas été exécutés ici.
+  - Git : commit `feat: accueil avec fil des plats (tâche 2.2)` (sans `.idea/`) et push normal de `etape-2-decouverte` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : tâche 2.3 (Recherche).
+  - Problèmes : dossier `.idea/` non suivi laissé intact et non commité.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : tâche 2.3 terminée sur la branche `etape-2-decouverte`.
+  - `.gitignore` : ajout de `.idea/` (aucun fichier `.idea/` n'était suivi par Git).
+  - Photos (`Downloads\Image de plat`, originaux intacts) : `spaghetti.jpg` (736×1308) redimensionné à 675×1200 et enregistré dans `app/src/main/res/drawable-nodpi/plat_spaghetti.jpg`. Les deux fichiers `.jfif` ont été convertis temporairement dans le dossier scratch et inspectés visuellement : `brohette.jfif` montre des brochettes de viande et `People Are Sharing...jfif` montre du poisson braisé (ni riz gras ni lasagnes), donc non ajoutés au projet. `plat_remplacement.xml` conservée pour « Riz gras » et « Lasagnes maison ».
+  - Données : `FakeCatalogDataSource.kt` complété avec « Spaghetti maison » (2000 FCFA, catégorie `cat_pates`, « Chez Djénéba », `R.drawable.plat_spaghetti`, note 4.6, 112 j'aime).
+  - Navigation : constante `SEARCH_ROUTE` ajoutée dans `core/navigation/Destinations.kt` et route ajoutée dans `core/navigation/MaliFoodNavigation.kt` ; la barre inférieure conserve strictement les 4 onglets (`HOME`, `CART`, `FAVORITES`, `PROFILE`), avec `HOME` actif pendant la recherche.
+  - Accueil : barre cliquable « Rechercher un plat ou un restaurant » ajoutée sous l'en-tête dans `feature/home/HomeScreen.kt`.
+  - Recherche : création de `feature/search/SearchViewModel.kt` (lit uniquement `CatalogRepository`, normalisation `Normalizer.Form.NFD` ignorant majuscules et accents, suggestions de noms de plats et restaurants, états `Loading`, `Content`, `Empty`, `Error`) et `feature/search/SearchScreen.kt` (flèche retour, champ actif avec focus initial, bouton effacer, suggestions cliquables, cartes de résultats avec photo/nom/prix FCFA/restaurant/note/badge « Indisponible », réutilisation de `LoadingState`, `EmptyState`, `ErrorState`). Pas de recherche vocale, pas de distance, aucune bibliothèque ajoutée.
+  - Ressources : `app/src/main/res/values/strings.xml` complété (aucun texte d'interface ni couleur écrite en dur).
+  - Vérifications exécutées : `.\gradlew.bat assembleDebug --no-daemon` réussi (`BUILD SUCCESSFUL in 1m 20s`, 13 exécutées, 23 `up-to-date`, 0 erreur, 0 avertissement Kotlin). Note : les tests interactifs sur émulateur/téléphone n'ont pas été exécutés ici.
+  - Git : commit `feat: recherche de plats et restaurants (tâche 2.3)` et push normal de `etape-2-decouverte` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : tâche 2.4 (Fiche restaurant et menu).
+  - Problèmes : aucun.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : tâche 2.4 terminée sur la branche `etape-2-decouverte`.
+  - Modèle et données : `data/model/Restaurant.kt` enrichi (`description`, `address`, `phone`, `rating`, `reviewCount`, `openingHours`, `coverImageRes`). `data/source/FakeCatalogDataSource.kt` complété pour « Chez Maman Fatou » (`ACI 2000`, couverture `plat_poulet_braise`) et « Chez Djénéba » (`Hippodrome`, couverture `plat_spaghetti`). Aucun vrai numéro : `"Numéro de démonstration"`.
+  - Écran et logique restaurant : création de `feature/restaurant/RestaurantViewModel.kt` (lit uniquement `CatalogRepository`, filtre les plats du restaurant, états `Loading`, `Content`, `Empty` pour menu vide, `Error`) et `feature/restaurant/RestaurantScreen.kt` (flèche retour, photo de couverture, nom, description, adresse et quartier, horaires, téléphone de démonstration, note étoile dorée et nombre d'avis, bouton « Suivre » / « Suivi », cartes de menu avec photo/nom/prix FCFA/disponibilité, réutilisation de `LoadingState`, `EmptyState`, `ErrorState`).
+  - Point important : le bouton « Suivre » / « Suivi » est géré **en mémoire uniquement** dans `RestaurantViewModel` (non persisté ; sera perdu en fermant l'application ou en quittant la pile de navigation).
+  - Navigation : ajout de `RESTAURANT_ROUTE` et `restaurantRoute(restaurantId)` dans `core/navigation/Destinations.kt` et route typée `NavType.StringType` dans `core/navigation/MaliFoodNavigation.kt` ; ouverture possible depuis `HomeScreen` et `SearchScreen` en touchant une carte plat ou le nom du restaurant ; retour vers l'écran précédent via `popBackStack()`. Barre du bas conservée à 4 onglets.
+  - Périmètre respecté : pas de panier, pas de bouton « Ajouter » ni « Commander », pas d'onglets Avis/Photos, aucune bibliothèque ajoutée, aucune couleur ni texte d'interface en dur (`strings.xml` complété).
+  - Vérifications exécutées : `.\gradlew.bat assembleDebug --no-daemon` réussi (`BUILD SUCCESSFUL in 1m 9s`, 13 exécutées, 23 `up-to-date`, 0 erreur, 0 avertissement Kotlin). Note : les tests interactifs sur émulateur/téléphone n'ont pas été exécutés ici.
+  - Git : commit `feat: fiche restaurant et menu (tâche 2.4)` et push normal de `etape-2-decouverte` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : tâche 2.5 (Favoris).
+  - Problèmes : aucun.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : tâche 2.5 terminée sur la branche `etape-2-decouverte`.
+  - Dépôt partagé : création de `data/repository/FavoritesRepository.kt` (interface `FavoritesRepository` + singleton `InMemoryFavoritesRepository` avec `StateFlow<Set<String>>`, méthodes `add`, `remove`, `toggle`, `clear`).
+  - Point important : les favoris sont conservés **en mémoire uniquement** (perdus à la fermeture de l'application).
+  - Synchronisation entre écrans : `HomeViewModel`, `SearchViewModel` et `RestaurantViewModel` injectent `InMemoryFavoritesRepository` par défaut, exposent `favoriteDishIds` et `toggleFavorite`. Bouton cœur ajouté sur `HomeScreen`, `SearchScreen` et `RestaurantScreen` (distinct du compteur de « j'aime » sur l'accueil), avec descriptions d'accessibilité dynamiques (`cd_add_favorite`, `cd_remove_favorite`).
+  - Écran Favoris : création de `feature/favorites/FavoritesViewModel.kt` (collecte `favoriteDishIds`, lit le catalogue via `CatalogRepository`, états `Loading`, `Content`, `Empty`, `Error`) et refonte de `feature/favorites/FavoritesScreen.kt` (cartes avec photo/nom/prix FCFA vert/restaurant, cœur qui retire le plat, clic sur plat ou restaurant qui ouvre la fiche restaurant, bouton « Tout supprimer » avec boîte de confirmation `AlertDialog`, `EmptyState` quand la liste est vide).
+  - Navigation : `FavoritesScreen` branché sur `restaurantRoute(restaurantId)` dans `core/navigation/MaliFoodNavigation.kt`.
+  - Ressources : `app/src/main/res/values/strings.xml` complété (aucune couleur ni texte d'interface en dur, aucune nouvelle bibliothèque).
+  - Vérifications exécutées : `.\gradlew.bat assembleDebug --no-daemon` réussi (`BUILD SUCCESSFUL in 1m 3s`, 12 exécutées, 24 `up-to-date`, 0 erreur, 0 avertissement Kotlin). Note : les tests interactifs sur émulateur/téléphone n'ont pas été exécutés ici.
+  - Git : commit `feat: favoris (tâche 2.5)` et push normal de `etape-2-decouverte` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : tâche 2.6 (Vérification de l'étape 2).
+  - Problèmes : aucun.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : tâche 2.6 terminée sur la branche `etape-2-decouverte` (fin de l'étape 2).
+  - Relecture du code de l'étape 2 : aucune couleur ni texte en dur hors `core/theme/Color.kt` et `strings.xml`, aucun `!!` ni risque de plantage détecté, favoris synchronisés via l'instance unique `InMemoryFavoritesRepository`.
+  - Correction ciblée : ajout du badge « Indisponible » (`R.string.label_unavailable`) sur les cartes de `feature/favorites/FavoritesScreen.kt` quand `!dish.isAvailable`.
+  - Vérifications Gradle exécutées :
+    - `.\gradlew.bat clean assembleDebug lintDebug --no-daemon` : `BUILD SUCCESSFUL in 3m 11s`, **0 erreur**, **14 avertissements** Lint (non modifiés : `RedundantLabel` dans `AndroidManifest.xml`, `VectorRaster` sur `plat_remplacement.xml`, 4 `GradleDependency` dans `libs.versions.toml`, `PluralsCandidate` sur `reviews_count` dans `strings.xml`, 7 `UnusedResources` dans `colors.xml`).
+    - Après correction de `FavoritesScreen.kt` : `.\gradlew.bat assembleDebug lintDebug --no-daemon` → `BUILD SUCCESSFUL in 2m 4s`, **0 erreur**.
+  - Test sur émulateur (`emulator-5554`) : APK installée, parcours complet exécuté (**Accueil** → **Recherche** `djeneba` → ajout de *Gâteau au chocolat* et *Lasagnes maison* aux favoris → **Fiche restaurant** *Chez Djénéba* → **Favoris** → réouverture de *Chez Djénéba* depuis Favoris). Captures enregistrées et inspectées visuellement dans `docs/captures/{accueil,recherche,restaurant,favoris}.png`.
+  - Point mineur noté (non corrigé, hors périmètre strict) : en passant directement de la recherche au restaurant, la barre de suggestions du clavier peut rester brièvement affichée pendant sa fermeture animée.
+  - Documentation : `README.md` mis à jour avec l'état réel (données fictives, favoris et « Suivre » en mémoire uniquement, pas encore de panier ni de compte) et les 4 captures d'écran.
+  - Git : commit `docs: vérification de l'étape 2 (tâche 2.6)` et push normal de `etape-2-decouverte` vers `origin` (autorisé par l'utilisateur). Aucune fusion effectuée.
+  - Ce qui reste : définir les tâches de l'étape 3 (panier et quantités) et fusionner `etape-2-decouverte` après accord utilisateur.
   - Problèmes : aucun.
 
 ## Décisions prises

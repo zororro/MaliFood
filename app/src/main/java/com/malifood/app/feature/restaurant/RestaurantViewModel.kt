@@ -1,0 +1,111 @@
+package com.malifood.app.feature.restaurant
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import com.malifood.app.data.model.Dish
+import com.malifood.app.data.model.Restaurant
+import com.malifood.app.data.repository.CatalogRepository
+import com.malifood.app.data.repository.FakeCatalogRepository
+import com.malifood.app.data.repository.FavoritesRepository
+import com.malifood.app.data.repository.InMemoryFavoritesRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+sealed interface RestaurantUiState {
+    data object Loading : RestaurantUiState
+
+    data class Content(
+        val restaurant: Restaurant,
+        val dishes: List<Dish>,
+        val isFollowing: Boolean
+    ) : RestaurantUiState
+
+    data class Empty(
+        val restaurant: Restaurant,
+        val isFollowing: Boolean
+    ) : RestaurantUiState
+
+    data class Error(
+        val message: String? = null
+    ) : RestaurantUiState
+}
+
+class RestaurantViewModel(
+    private val restaurantId: String,
+    private val catalogRepository: CatalogRepository = FakeCatalogRepository(),
+    private val favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository
+) : ViewModel() {
+
+    // État « Suivre » conservé uniquement en mémoire pour l'instant (non persisté).
+    private var isFollowing: Boolean = false
+    private var currentRestaurant: Restaurant? = null
+    private var currentDishes: List<Dish> = emptyList()
+
+    private val _uiState = MutableStateFlow<RestaurantUiState>(RestaurantUiState.Loading)
+    val uiState: StateFlow<RestaurantUiState> = _uiState.asStateFlow()
+
+    val favoriteDishIds: StateFlow<Set<String>> = favoritesRepository.favoriteDishIds
+
+    init {
+        loadRestaurant()
+    }
+
+    fun loadRestaurant() {
+        _uiState.value = RestaurantUiState.Loading
+        try {
+            val restaurant = catalogRepository.getRestaurants().find { it.id == restaurantId }
+            if (restaurant == null) {
+                currentRestaurant = null
+                currentDishes = emptyList()
+                _uiState.value = RestaurantUiState.Error(message = null)
+                return
+            }
+
+            currentRestaurant = restaurant
+            currentDishes = catalogRepository.getDishes().filter { it.restaurantId == restaurantId }
+            emitState()
+        } catch (e: Exception) {
+            _uiState.value = RestaurantUiState.Error(message = e.message)
+        }
+    }
+
+    fun toggleFollow() {
+        if (currentRestaurant == null) return
+        isFollowing = !isFollowing
+        emitState()
+    }
+
+    fun toggleFavorite(dishId: String) {
+        favoritesRepository.toggle(dishId)
+    }
+
+    private fun emitState() {
+        val restaurant = currentRestaurant ?: return
+        _uiState.value = if (currentDishes.isEmpty()) {
+            RestaurantUiState.Empty(
+                restaurant = restaurant,
+                isFollowing = isFollowing
+            )
+        } else {
+            RestaurantUiState.Content(
+                restaurant = restaurant,
+                dishes = currentDishes,
+                isFollowing = isFollowing
+            )
+        }
+    }
+
+    companion object {
+        fun factory(
+            restaurantId: String,
+            catalogRepository: CatalogRepository = FakeCatalogRepository(),
+            favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository
+        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return RestaurantViewModel(restaurantId, catalogRepository, favoritesRepository) as T
+            }
+        }
+    }
+}

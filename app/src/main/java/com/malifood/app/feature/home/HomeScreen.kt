@@ -59,6 +59,7 @@ import java.util.Locale
 fun HomeScreen(
     modifier: Modifier = Modifier,
     onSearchClick: () -> Unit = {},
+    onRestaurantClick: (String) -> Unit = {},
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.factory())
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -66,6 +67,7 @@ fun HomeScreen(
     HomeScreenContent(
         uiState = uiState,
         onSearchClick = onSearchClick,
+        onRestaurantClick = onRestaurantClick,
         onCategorySelected = viewModel::selectCategory,
         onRetry = viewModel::loadCatalog,
         modifier = modifier
@@ -76,6 +78,7 @@ fun HomeScreen(
 private fun HomeScreenContent(
     uiState: HomeUiState,
     onSearchClick: () -> Unit,
+    onRestaurantClick: (String) -> Unit,
     onCategorySelected: (String?) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
@@ -128,7 +131,10 @@ private fun HomeScreenContent(
                         items = uiState.dishes,
                         key = { it.dish.id }
                     ) { item ->
-                        DishCard(item = item)
+                        DishCard(
+                            item = item,
+                            onRestaurantClick = { onRestaurantClick(item.dish.restaurantId) }
+                        )
                     }
                 }
             }
@@ -244,7 +250,10 @@ private fun CategoryRow(
 }
 
 @Composable
-private fun DishCard(item: DishItem) {
+private fun DishCard(
+    item: DishItem,
+    onRestaurantClick: () -> Unit
+) {
     val dish = item.dish
     val formattedPrice = NumberFormat.getIntegerInstance(Locale.FRANCE).format(dish.priceFcfa)
     val formattedRating = String.format(Locale.FRANCE, "%.1f", dish.rating)
@@ -259,7 +268,9 @@ private fun DishCard(item: DishItem) {
     }
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onRestaurantClick),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -325,7 +336,8 @@ private fun DishCard(item: DishItem) {
                 Text(
                     text = restaurantLabel,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clickable(onClick = onRestaurantClick)
                 )
 
                 Row(
@@ -388,6 +400,7 @@ private fun HomeScreenPreview() {
                 dishes = items
             ),
             onSearchClick = {},
+            onRestaurantClick = {},
             onCategorySelected = {},
             onRetry = {}
         )

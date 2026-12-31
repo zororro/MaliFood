@@ -67,6 +67,7 @@ import java.util.Locale
 fun SearchScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onRestaurantClick: (String) -> Unit = {},
     viewModel: SearchViewModel = viewModel(factory = SearchViewModel.factory())
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -80,6 +81,7 @@ fun SearchScreen(
         query = query,
         uiState = uiState,
         onBack = onBack,
+        onRestaurantClick = onRestaurantClick,
         onQueryChange = viewModel::onQueryChange,
         onClearQuery = viewModel::clearQuery,
         onSuggestionSelected = viewModel::onSuggestionSelected,
@@ -93,6 +95,7 @@ private fun SearchScreenContent(
     query: String,
     uiState: SearchUiState,
     onBack: () -> Unit,
+    onRestaurantClick: (String) -> Unit,
     onQueryChange: (String) -> Unit,
     onClearQuery: () -> Unit,
     onSuggestionSelected: (String) -> Unit,
@@ -235,7 +238,10 @@ private fun SearchScreenContent(
                             items = uiState.results,
                             key = { it.dish.id }
                         ) { item ->
-                            SearchResultCard(item = item)
+                            SearchResultCard(
+                                item = item,
+                                onRestaurantClick = { onRestaurantClick(item.dish.restaurantId) }
+                            )
                         }
                     }
                 }
@@ -283,13 +289,18 @@ private fun SuggestionRow(
 }
 
 @Composable
-private fun SearchResultCard(item: SearchResultItem) {
+private fun SearchResultCard(
+    item: SearchResultItem,
+    onRestaurantClick: () -> Unit
+) {
     val dish = item.dish
     val formattedPrice = NumberFormat.getIntegerInstance(Locale.FRANCE).format(dish.priceFcfa)
     val formattedRating = String.format(Locale.FRANCE, "%.1f", dish.rating)
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onRestaurantClick),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -349,7 +360,8 @@ private fun SearchResultCard(item: SearchResultItem) {
                 Text(
                     text = item.restaurantName,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clickable(onClick = onRestaurantClick)
                 )
 
                 Row(
@@ -405,6 +417,7 @@ private fun SearchScreenPreview() {
                 showSuggestions = true
             ),
             onBack = {},
+            onRestaurantClick = {},
             onQueryChange = {},
             onClearQuery = {},
             onSuggestionSelected = {},

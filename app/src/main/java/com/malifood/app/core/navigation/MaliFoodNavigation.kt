@@ -15,14 +15,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.malifood.app.feature.cart.CartScreen
 import com.malifood.app.feature.favorites.FavoritesScreen
 import com.malifood.app.feature.home.HomeScreen
 import com.malifood.app.feature.profile.ProfileScreen
+import com.malifood.app.feature.restaurant.RestaurantScreen
 import com.malifood.app.feature.search.SearchScreen
 
 @Composable
@@ -43,7 +46,8 @@ fun MaliFoodNavigation() {
                     val label = stringResource(destination.labelRes)
                     val selected = currentDestination?.hierarchy?.any {
                         it.route == destination.route ||
-                            (destination == MaliFoodDestination.HOME && it.route == SEARCH_ROUTE)
+                            (destination == MaliFoodDestination.HOME &&
+                                (it.route == SEARCH_ROUTE || it.route == RESTAURANT_ROUTE))
                     } == true
 
                     NavigationBarItem(
@@ -91,11 +95,33 @@ fun MaliFoodNavigation() {
                         navController.navigate(SEARCH_ROUTE) {
                             launchSingleTop = true
                         }
+                    },
+                    onRestaurantClick = { restaurantId ->
+                        navController.navigate(restaurantRoute(restaurantId)) {
+                            launchSingleTop = true
+                        }
                     }
                 )
             }
             composable(SEARCH_ROUTE) {
                 SearchScreen(
+                    onBack = { navController.popBackStack() },
+                    onRestaurantClick = { restaurantId ->
+                        navController.navigate(restaurantRoute(restaurantId)) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+            composable(
+                route = RESTAURANT_ROUTE,
+                arguments = listOf(
+                    navArgument(RESTAURANT_ARG_ID) { type = NavType.StringType }
+                )
+            ) { backStackEntry ->
+                val restaurantId = backStackEntry.arguments?.getString(RESTAURANT_ARG_ID).orEmpty()
+                RestaurantScreen(
+                    restaurantId = restaurantId,
                     onBack = { navController.popBackStack() }
                 )
             }

@@ -14,6 +14,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.malifood.app.R
 
 const val SEARCH_ROUTE = "search"
+const val RESTAURANT_ROUTE_PREFIX = "restaurant"
+const val RESTAURANT_ARG_ID = "restaurantId"
+const val RESTAURANT_ROUTE = "$RESTAURANT_ROUTE_PREFIX/{$RESTAURANT_ARG_ID}"
+
+fun restaurantRoute(restaurantId: String): String = "$RESTAURANT_ROUTE_PREFIX/$restaurantId"
 
 enum class MaliFoodDestination(
     val route: String,

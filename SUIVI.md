@@ -5,7 +5,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 ## Où on en est
 - Étape : 2 (découverte)
 - Tâche en cours : aucune
-- Prochaine tâche : 2.4
+- Prochaine tâche : 2.5
 - Branche : `etape-2-decouverte`
 
 ## Tâches de l'étape 1
@@ -24,7 +24,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | 2.1 | Modèles, données de démonstration, photos | Fait |
 | 2.2 | Accueil : fil des plats et catégories | Fait |
 | 2.3 | Recherche | Fait |
-| 2.4 | Fiche restaurant et menu | À faire |
+| 2.4 | Fiche restaurant et menu | Fait |
 | 2.5 | Favoris | À faire |
 | 2.6 | Vérification de l'étape 2 | À faire |
 
@@ -111,6 +111,17 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Vérifications exécutées : `.\gradlew.bat assembleDebug --no-daemon` réussi (`BUILD SUCCESSFUL in 1m 20s`, 13 exécutées, 23 `up-to-date`, 0 erreur, 0 avertissement Kotlin). Note : les tests interactifs sur émulateur/téléphone n'ont pas été exécutés ici.
   - Git : commit `feat: recherche de plats et restaurants (tâche 2.3)` et push normal de `etape-2-decouverte` vers `origin` (autorisé par l'utilisateur).
   - Ce qui reste : tâche 2.4 (Fiche restaurant et menu).
+  - Problèmes : aucun.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : tâche 2.4 terminée sur la branche `etape-2-decouverte`.
+  - Modèle et données : `data/model/Restaurant.kt` enrichi (`description`, `address`, `phone`, `rating`, `reviewCount`, `openingHours`, `coverImageRes`). `data/source/FakeCatalogDataSource.kt` complété pour « Chez Maman Fatou » (`ACI 2000`, couverture `plat_poulet_braise`) et « Chez Djénéba » (`Hippodrome`, couverture `plat_spaghetti`). Aucun vrai numéro : `"Numéro de démonstration"`.
+  - Écran et logique restaurant : création de `feature/restaurant/RestaurantViewModel.kt` (lit uniquement `CatalogRepository`, filtre les plats du restaurant, états `Loading`, `Content`, `Empty` pour menu vide, `Error`) et `feature/restaurant/RestaurantScreen.kt` (flèche retour, photo de couverture, nom, description, adresse et quartier, horaires, téléphone de démonstration, note étoile dorée et nombre d'avis, bouton « Suivre » / « Suivi », cartes de menu avec photo/nom/prix FCFA/disponibilité, réutilisation de `LoadingState`, `EmptyState`, `ErrorState`).
+  - Point important : le bouton « Suivre » / « Suivi » est géré **en mémoire uniquement** dans `RestaurantViewModel` (non persisté ; sera perdu en fermant l'application ou en quittant la pile de navigation).
+  - Navigation : ajout de `RESTAURANT_ROUTE` et `restaurantRoute(restaurantId)` dans `core/navigation/Destinations.kt` et route typée `NavType.StringType` dans `core/navigation/MaliFoodNavigation.kt` ; ouverture possible depuis `HomeScreen` et `SearchScreen` en touchant une carte plat ou le nom du restaurant ; retour vers l'écran précédent via `popBackStack()`. Barre du bas conservée à 4 onglets.
+  - Périmètre respecté : pas de panier, pas de bouton « Ajouter » ni « Commander », pas d'onglets Avis/Photos, aucune bibliothèque ajoutée, aucune couleur ni texte d'interface en dur (`strings.xml` complété).
+  - Vérifications exécutées : `.\gradlew.bat assembleDebug --no-daemon` réussi (`BUILD SUCCESSFUL in 1m 9s`, 13 exécutées, 23 `up-to-date`, 0 erreur, 0 avertissement Kotlin). Note : les tests interactifs sur émulateur/téléphone n'ont pas été exécutés ici.
+  - Git : commit `feat: fiche restaurant et menu (tâche 2.4)` et push normal de `etape-2-decouverte` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : tâche 2.5 (Favoris).
   - Problèmes : aucun.
 
 ## Décisions prises

@@ -24,4 +24,15 @@
     <string name="cd_back">Retour</string>
     <string name="cd_clear_search">Effacer la recherche</string>
     <string name="cd_search">Rechercher</string>
+    <string name="title_restaurant">Restaurant</string>
+    <string name="action_follow">Suivre</string>
+    <string name="action_following">Suivi</string>
+    <string name="label_menu">Menu</string>
+    <string name="label_available">Disponible</string>
+    <string name="restaurant_address_label">Adresse : %1$s</string>
+    <string name="restaurant_hours_label">Horaires : %1$s</string>
+    <string name="restaurant_phone_label">Téléphone : %1$s</string>
+    <string name="reviews_count">%1$d avis</string>
+    <string name="empty_menu">Aucun plat au menu pour le moment</string>
+    <string name="error_restaurant_not_found">Restaurant introuvable</string>
 </resources>

@@ -12,12 +12,27 @@ object FakeCatalogDataSource {
             id = "rest_maman_fatou",
             name = "Chez Maman Fatou",
             city = "Bamako",
-            neighborhood = "ACI 2000"
+            neighborhood = "ACI 2000",
+            description = "Cuisine généreuse de Bamako, grillades au feu de bois et plats faits maison chaque jour.",
+            address = "Avenue du Mali, près du rond-point",
+            phone = "Numéro de démonstration",
+            rating = 4.6,
+            reviewCount = 84,
+            openingHours = "Lun – Dim : 11h00 – 22h30",
+            coverImageRes = R.drawable.plat_poulet_braise
         ),
         Restaurant(
             id = "rest_djeneba",
             name = "Chez Djénéba",
-            city = "Bamako"
+            city = "Bamako",
+            neighborhood = "Hippodrome",
+            description = "Pâtes maison, recettes familiales et desserts préparés à la commande.",
+            address = "Rue Nelson Mandela, secteur marché",
+            phone = "Numéro de démonstration",
+            rating = 4.5,
+            reviewCount = 52,
+            openingHours = "Mar – Dim : 12h00 – 22h00",
+            coverImageRes = R.drawable.plat_spaghetti
         )
     )
 

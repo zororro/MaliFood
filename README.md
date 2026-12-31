@@ -7,25 +7,26 @@ Application Android unique pour découvrir des plats, commander et suivre une li
 - **Restaurateurs** : un client peut demander à devenir restaurateur. Après approbation, il gère son restaurant dans la **même application**, avec le **même compte**.
 
 ## État actuel du projet
-Les **étapes 1 (socle)** et **2 (découverte)** sont terminées sur des **données fictives** :
+Les **étapes 1 (socle)**, **2 (découverte)** et **3 (panier)** sont terminées sur des **données fictives** :
 - Structure de dossiers `core`, `data`, `feature` en place.
 - Thème clair centralisé `MaliFoodTheme` (palette verte, fond crème, cartes blanches).
-- Barre de navigation inférieure à 4 onglets : **Accueil**, **Panier**, **Favoris**, **Profil**.
+- Barre de navigation inférieure à 4 onglets : **Accueil**, **Panier**, **Favoris**, **Profil** (avec pastille du nombre d'articles sur l'onglet Panier).
 - Composants communs d'état : chargement (`LoadingState`), écran vide (`EmptyState`), erreur avec bouton « Réessayer » (`ErrorState`).
 - **Accueil** : en-tête (logo, MaliFood, Bamako), barre de recherche, catégories horizontales avec filtrage (« Tout » + 6 catégories), grandes cartes de plats avec photo, prix en FCFA, restaurant et quartier, note étoile dorée, compteur de « j'aime » et badge « Indisponible ».
 - **Recherche** : insensible aux majuscules et aux accents (`braise` trouve `braisé`), suggestions pendant la saisie (plats et restaurants), résultats avec prix, note et disponibilité, état « Aucun résultat ».
-- **Fiche restaurant et menu** : photo de couverture, description, adresse et quartier, horaires, `Numéro de démonstration`, note et avis, bouton **Suivre / Suivi**, menu en cartes avec disponibilité.
+- **Fiche restaurant et menu** : photo de couverture, description, adresse et quartier, horaires, `Numéro de démonstration`, note et avis, bouton **Suivre / Suivi**, menu en cartes avec disponibilité et bouton **Ajouter au panier** (désactivé si indisponible).
 - **Favoris** : bouton cœur synchronisé sur l'accueil, la recherche, le menu restaurant et l'onglet Favoris (distinct du compteur de « j'aime »), bouton **Tout supprimer** avec boîte de confirmation, mention **Indisponible** sur les plats concernés.
+- **Panier** : un seul restaurant par panier (boîte de confirmation avant de vider et remplacer), quantités `−` (désactivé à `1`) et `+`, suppression d'une ligne, **Vider le panier** avec confirmation, calcul du sous-total, des frais de livraison (`500 FCFA` si non vide) et du total en FCFA ; le bouton **Passer la commande** affiche un message indiquant que la commande arrivera dans une prochaine version. Sur écran de faible hauteur (paysage ou petit écran), l'en-tête, les articles et le résumé défilent ensemble pour rester accessibles.
 
 Limitations actuelles :
 - **Données fictives uniquement** (aucun serveur Supabase branché pour l'instant).
-- **Favoris et état « Suivre » conservés uniquement en mémoire** : ils sont perdus à la fermeture de l'application.
-- Il n'y a **encore ni panier fonctionnel, ni compte utilisateur, ni commande**. Panier et Profil sont encore à l'état de squelette.
+- **Panier, favoris et état « Suivre » conservés uniquement en mémoire** : ils sont perdus à la fermeture de l'application.
+- Il n'y a **encore ni commande, ni compte utilisateur, ni serveur**. L'écran **Profil** est encore à l'état de squelette.
 
-## Captures d'écran (étape 2)
-| Accueil | Recherche | Fiche restaurant | Favoris |
-|---|---|---|---|
-| ![Accueil](docs/captures/accueil.png) | ![Recherche](docs/captures/recherche.png) | ![Fiche restaurant](docs/captures/restaurant.png) | ![Favoris](docs/captures/favoris.png) |
+## Captures d'écran (étapes 2 et 3)
+| Accueil | Recherche | Fiche restaurant | Favoris | Panier |
+|---|---|---|---|---|
+| ![Accueil](docs/captures/accueil.png) | ![Recherche](docs/captures/recherche.png) | ![Fiche restaurant](docs/captures/restaurant.png) | ![Favoris](docs/captures/favoris.png) | ![Panier](docs/captures/panier.png) |
 
 ## Technologies
 
@@ -72,15 +73,15 @@ com.malifood.app/
 │   ├── navigation/        # Routes (Destinations.kt) et barre inférieure (MaliFoodNavigation.kt)
 │   └── error/             # Gestion commune des erreurs (à venir)
 ├── data/                  # Couche données (données fictives pour l'instant)
-│   ├── model/             # Modèles métier (Category, Restaurant, Dish)
-│   ├── repository/        # CatalogRepository, FakeCatalogRepository, FavoritesRepository
+│   ├── model/             # Modèles métier (Category, Restaurant, Dish, CartItem)
+│   ├── repository/        # CatalogRepository, FakeCatalogRepository, FavoritesRepository, CartRepository
 │   └── source/            # FakeCatalogDataSource (catalogue de démonstration)
 └── feature/               # Écrans découpés par fonctionnalité
     ├── auth/              # Inscription et connexion (à venir)
     ├── home/              # Accueil (HomeScreen.kt, HomeViewModel.kt)
     ├── search/            # Recherche (SearchScreen.kt, SearchViewModel.kt)
     ├── restaurant/        # Fiche restaurant et menu (RestaurantScreen.kt, RestaurantViewModel.kt)
-    ├── cart/              # Panier (CartScreen.kt, vide pour l'instant)
+    ├── cart/              # Panier (CartScreen.kt, CartViewModel.kt)
     ├── order/             # Commande, suivi et historique (à venir)
     ├── favorites/         # Plats favoris (FavoritesScreen.kt, FavoritesViewModel.kt)
     ├── profile/           # Profil client (ProfileScreen.kt, vide pour l'instant)

@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -123,85 +124,41 @@ private fun CartScreenContent(
         )
     }
 
-    Box(
+    val isCartContent = uiState is CartUiState.Content
+    val restaurantName = (uiState as? CartUiState.Content)?.restaurantName.orEmpty()
+
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+        val isCompactHeight = maxHeight < 520.dp
+
+        if (uiState is CartUiState.Content && isCompactHeight) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.cart_title),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    if (uiState is CartUiState.Content && uiState.restaurantName.isNotBlank()) {
-                        Text(
-                            text = uiState.restaurantName,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                if (uiState is CartUiState.Content) {
-                    TextButton(
-                        onClick = { showClearDialog = true },
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.error
-                        )
-                    ) {
-                        Text(text = stringResource(R.string.action_clear_cart))
-                    }
-                }
-            }
-
-            when (uiState) {
-                is CartUiState.Loading -> {
-                    LoadingState(modifier = Modifier.weight(1f))
-                }
-
-                is CartUiState.Error -> {
-                    ErrorState(
-                        message = uiState.message ?: stringResource(R.string.error_generic),
-                        onRetry = onRetry,
-                        modifier = Modifier.weight(1f)
+                item(key = "header") {
+                    CartHeader(
+                        restaurantName = restaurantName,
+                        showClearAction = true,
+                        onClearClick = { showClearDialog = true }
                     )
                 }
-
-                is CartUiState.Empty -> {
-                    EmptyState(
-                        message = stringResource(R.string.empty_cart),
-                        modifier = Modifier.weight(1f)
+                items(
+                    items = uiState.cartState.items,
+                    key = { it.dish.id }
+                ) { item ->
+                    CartLineCard(
+                        item = item,
+                        onIncrement = { onIncrement(item.dish.id) },
+                        onDecrement = { onDecrement(item.dish.id) },
+                        onRemove = { onRemove(item.dish.id) },
+                        modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
-
-                is CartUiState.Content -> {
-                    LazyColumn(
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(
-                            items = uiState.cartState.items,
-                            key = { it.dish.id }
-                        ) { item ->
-                            CartLineCard(
-                                item = item,
-                                onIncrement = { onIncrement(item.dish.id) },
-                                onDecrement = { onDecrement(item.dish.id) },
-                                onRemove = { onRemove(item.dish.id) }
-                            )
-                        }
-                    }
-
+                item(key = "summary_footer") {
                     CartSummaryFooter(
                         cartState = uiState.cartState,
                         onPlaceOrderClick = {
@@ -210,6 +167,64 @@ private fun CartScreenContent(
                             }
                         }
                     )
+                }
+            }
+        } else {
+            Column(modifier = Modifier.fillMaxSize()) {
+                CartHeader(
+                    restaurantName = restaurantName,
+                    showClearAction = isCartContent,
+                    onClearClick = { showClearDialog = true }
+                )
+
+                when (uiState) {
+                    is CartUiState.Loading -> {
+                        LoadingState(modifier = Modifier.weight(1f))
+                    }
+
+                    is CartUiState.Error -> {
+                        ErrorState(
+                            message = uiState.message ?: stringResource(R.string.error_generic),
+                            onRetry = onRetry,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    is CartUiState.Empty -> {
+                        EmptyState(
+                            message = stringResource(R.string.empty_cart),
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    is CartUiState.Content -> {
+                        LazyColumn(
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(
+                                items = uiState.cartState.items,
+                                key = { it.dish.id }
+                            ) { item ->
+                                CartLineCard(
+                                    item = item,
+                                    onIncrement = { onIncrement(item.dish.id) },
+                                    onDecrement = { onDecrement(item.dish.id) },
+                                    onRemove = { onRemove(item.dish.id) }
+                                )
+                            }
+                        }
+
+                        CartSummaryFooter(
+                            cartState = uiState.cartState,
+                            onPlaceOrderClick = {
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar(orderComingSoonMessage)
+                                }
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -224,11 +239,53 @@ private fun CartScreenContent(
 }
 
 @Composable
+private fun CartHeader(
+    restaurantName: String,
+    showClearAction: Boolean,
+    onClearClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.cart_title),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            if (restaurantName.isNotBlank()) {
+                Text(
+                    text = restaurantName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        if (showClearAction) {
+            TextButton(
+                onClick = onClearClick,
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error
+                )
+            ) {
+                Text(text = stringResource(R.string.action_clear_cart))
+            }
+        }
+    }
+}
+
+@Composable
 private fun CartLineCard(
     item: CartItem,
     onIncrement: () -> Unit,
     onDecrement: () -> Unit,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val dish = item.dish
     val numberFormat = NumberFormat.getIntegerInstance(Locale.FRANCE)
@@ -238,7 +295,7 @@ private fun CartLineCard(
     val increaseDesc = stringResource(R.string.cd_increase_quantity, dish.name)
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface

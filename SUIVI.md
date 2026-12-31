@@ -3,9 +3,9 @@
 Journal partagé entre les agents. À mettre à jour avant et après chaque tâche.
 
 ## Où on en est
-- Étape : 3 (panier)
+- Étape : 4
 - Tâche en cours : aucune
-- Prochaine tâche : 3.3
+- Prochaine tâche : à définir
 - Branche : `etape-3-panier`
 
 ## Tâches de l'étape 1
@@ -33,7 +33,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 |---|---|---|
 | 3.1 | Logique du panier et bouton « Ajouter » | Fait |
 | 3.2 | Écran Panier | Fait |
-| 3.3 | Vérification de l'étape 3 | À faire |
+| 3.3 | Vérification de l'étape 3 | Fait |
 
 Statuts possibles : À faire, En cours, Fait.
 
@@ -174,6 +174,18 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Test sur émulateur (`emulator-5554`) : ajout de 3 plats depuis *Chez Maman Fatou* (`5 500` / `6 000 FCFA`), `+` (`7 500` / `8 000 FCFA`), `−` (`5 500` / `6 000 FCFA`), corbeille (`4 500` / `5 000 FCFA`), clic sur « Passer la commande » (message de version future affiché), « Vider le panier » + confirmation (`Votre panier est vide`). Capture enregistrée et vérifiée visuellement dans `docs/captures/panier.png` (Tacos ×2 + Poulet ×1, `−` désactivé à 1, sous-total `6 500`, livraison `500`, total `7 000 FCFA`, pastille `3`).
   - Git : commit `feat: écran panier (tâche 3.2)` et push normal de `etape-3-panier` vers `origin` (autorisé par l'utilisateur).
   - Ce qui reste : tâche 3.3 (Vérification de l'étape 3).
+  - Problèmes : aucun.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : reprise après interruption et tâche 3.3 terminée sur la branche `etape-3-panier` (fin de l'étape 3).
+  - État repris : branche `etape-3-panier` alignée sur `origin/etape-3-panier` (3.1 `ea7d24f` et 3.2 `b68f788` commitées et poussées), seul `SUIVI.md` modifié (3.3 « En cours »), `clean testDebugUnitTest assembleDebug lintDebug` déjà réussi avant interruption (`BUILD SUCCESSFUL in 2m 2s`, 0 erreur Lint).
+  - Audit du code : aucune couleur en dur hors `core/theme/Color.kt`, aucun texte d'interface en dur hors `strings.xml`. Règles vérifiées (totaux en FCFA entiers, double appui sur « Ajouter », confirmation de changement de restaurant, refus des plats indisponibles).
+  - Défaut réel trouvé et corrigé dans `feature/cart/CartScreen.kt` : sur hauteur réduite (paysage et petit écran `720x1280` à `420dpi`), l'en-tête fixe, le résumé `CartSummaryFooter` fixé en bas et la barre de navigation masquaient la liste des articles. Correction via `BoxWithConstraints` : lorsque `maxHeight < 520.dp`, l'en-tête (`CartHeader`), les cartes d'articles et le résumé défilent ensemble dans un seul `LazyColumn` ; en portrait normal, le résumé reste fixé en bas.
+  - Vérifications après correction :
+    - `.\gradlew.bat testDebugUnitTest assembleDebug lintDebug --no-daemon` : `BUILD SUCCESSFUL in 2m 7s` (`CartRepositoryTest` : 7/7, `ExampleUnitTest` : 1/1, Lint : **0 erreur**, 17 avertissements préexistants inchangés : `RedundantLabel` dans `AndroidManifest.xml`, `VectorRaster` sur `plat_remplacement.xml`, 6 `GradleDependency` + 1 `NewerVersionAvailable` dans `libs.versions.toml`, `PluralsCandidate` dans `strings.xml`, 7 `UnusedResources` dans `colors.xml` ; 0 avertissement sur `CartScreen.kt`).
+    - Émulateur (`emulator-5554`) avec 4 articles ajoutés depuis *Chez Maman Fatou* (double appui *Tacos croustillant* → 2, *Smoothie aux fruits* → 1, *Poulet braisé* → 1 ; sous-total `7 500`, livraison `500`, total `8 000 FCFA`, pastille `4`) : vérifié visuellement en **portrait normal** (`1080x2400`), **paysage** (haut avec en-tête + cartes et bas jusqu'au total et bouton « Passer la commande » complets), **petit écran `720x1280`** (haut et bas avec `−`/`+`, totaux et bouton complets) et **texte agrandi `font_scale = 1.5`** (lisible sans chevauchement). Tous les réglages remis à l'origine (`1080x2400`, densité `420`, `font_scale = 1.0`, portrait).
+  - Documentation : `README.md` mis à jour (étape 3, panier en mémoire perdu à la fermeture, pas encore de commande/compte/serveur, capture `docs/captures/panier.png`).
+  - Git : commit `docs: vérification de l'étape 3 (tâche 3.3)` et push normal de `etape-3-panier` vers `origin` (autorisé par l'utilisateur). Aucune fusion effectuée, étape 4 non commencée.
+  - Ce qui reste : définir les tâches de l'étape 4 et fusionner `etape-3-panier` après accord utilisateur.
   - Problèmes : aucun.
 
 ## Décisions prises

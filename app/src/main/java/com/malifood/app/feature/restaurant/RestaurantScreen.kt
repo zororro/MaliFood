@@ -190,7 +190,9 @@ private fun RestaurantScreenContent(
 
             is RestaurantUiState.Error -> {
                 ErrorState(
-                    message = uiState.message ?: stringResource(R.string.error_restaurant_not_found),
+                    message = uiState.messageRes?.let { stringResource(it) }
+                        ?: uiState.message
+                        ?: stringResource(R.string.error_restaurant_not_found),
                     onRetry = onRetry,
                     modifier = Modifier.weight(1f)
                 )

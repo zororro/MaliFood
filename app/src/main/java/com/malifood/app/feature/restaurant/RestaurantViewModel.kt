@@ -2,18 +2,22 @@ package com.malifood.app.feature.restaurant
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.malifood.app.core.error.toCatalogErrorMessageRes
 import com.malifood.app.data.model.Dish
 import com.malifood.app.data.model.Restaurant
 import com.malifood.app.data.repository.AddToCartResult
+import com.malifood.app.data.repository.AppCatalogRepository
 import com.malifood.app.data.repository.CartRepository
 import com.malifood.app.data.repository.CatalogRepository
-import com.malifood.app.data.repository.FakeCatalogRepository
 import com.malifood.app.data.repository.FavoritesRepository
 import com.malifood.app.data.repository.InMemoryCartRepository
 import com.malifood.app.data.repository.InMemoryFavoritesRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 sealed interface RestaurantUiState {
     data object Loading : RestaurantUiState
@@ -30,7 +34,8 @@ sealed interface RestaurantUiState {
     ) : RestaurantUiState
 
     data class Error(
-        val message: String? = null
+        val message: String? = null,
+        val messageRes: Int? = null
     ) : RestaurantUiState
 }
 
@@ -41,7 +46,7 @@ sealed interface CartFeedback {
 
 class RestaurantViewModel(
     private val restaurantId: String,
-    private val catalogRepository: CatalogRepository = FakeCatalogRepository(),
+    private val catalogRepository: CatalogRepository = AppCatalogRepository,
     private val favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository,
     private val cartRepository: CartRepository = InMemoryCartRepository
 ) : ViewModel() {
@@ -68,20 +73,24 @@ class RestaurantViewModel(
 
     fun loadRestaurant() {
         _uiState.value = RestaurantUiState.Loading
-        try {
-            val restaurant = catalogRepository.getRestaurants().find { it.id == restaurantId }
-            if (restaurant == null) {
-                currentRestaurant = null
-                currentDishes = emptyList()
-                _uiState.value = RestaurantUiState.Error(message = null)
-                return
-            }
+        viewModelScope.launch {
+            try {
+                val restaurant = catalogRepository.getRestaurants().find { it.id == restaurantId }
+                if (restaurant == null) {
+                    currentRestaurant = null
+                    currentDishes = emptyList()
+                    _uiState.value = RestaurantUiState.Error(message = null)
+                    return@launch
+                }
 
-            currentRestaurant = restaurant
-            currentDishes = catalogRepository.getDishes().filter { it.restaurantId == restaurantId }
-            emitState()
-        } catch (e: Exception) {
-            _uiState.value = RestaurantUiState.Error(message = e.message)
+                currentRestaurant = restaurant
+                currentDishes = catalogRepository.getDishes().filter { it.restaurantId == restaurantId }
+                emitState()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.value = RestaurantUiState.Error(messageRes = e.toCatalogErrorMessageRes())
+            }
         }
     }
 
@@ -146,7 +155,7 @@ class RestaurantViewModel(
     companion object {
         fun factory(
             restaurantId: String,
-            catalogRepository: CatalogRepository = FakeCatalogRepository(),
+            catalogRepository: CatalogRepository = AppCatalogRepository,
             favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository,
             cartRepository: CartRepository = InMemoryCartRepository
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {

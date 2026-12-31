@@ -5,7 +5,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 ## Où on en est
 - Étape : 4 (serveur Supabase)
 - Tâche en cours : aucune
-- Prochaine tâche : 4.2
+- Prochaine tâche : 4.3
 - Branche : `etape-4-serveur`
 
 ## Tâches de l'étape 1
@@ -39,7 +39,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | Tâche | Contenu | Statut |
 |---|---|---|
 | 4.1 | Tables, règles d'accès, données (SQL) | Fait |
-| 4.2 | Connexion de l'application à Supabase (lecture) | À faire |
+| 4.2 | Connexion de l'application à Supabase (lecture) | Fait |
 | 4.3 | Vérification de l'étape 4 | À faire |
 
 Statuts possibles : À faire, En cours, Fait.
@@ -206,6 +206,34 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Git : commit `feat: schéma du catalogue Supabase (tâche 4.1)` et push normal de `etape-4-serveur` vers `origin` (autorisé par l'utilisateur).
   - Ce qui reste : tâche 4.2 (Connexion de l'application à Supabase en lecture).
   - Problèmes : aucun.
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : tâche 4.2 terminée sur la branche `etape-4-serveur`.
+  - Sécurité / configuration : `local.properties` confirmé ignoré par Git (`.gitignore:16`), contenant `SUPABASE_URL` (format `https://`) et `SUPABASE_PUBLISHABLE_KEY` commençant par `sb_publishable_` (non `sb_secret_`). Valeurs transmises via `BuildConfig` dans `app/build.gradle.kts` (`buildConfig = true`), défaut `""` si absent ; permission `INTERNET` ajoutée dans `AndroidManifest.xml`. Aucune valeur secrète dans Git.
+  - Bibliothèques ajoutées (compatibles Kotlin `2.2.10` vérifiées dans les POM Maven Central) via `gradle/libs.versions.toml`, `build.gradle.kts` et `app/build.gradle.kts` :
+    - `org.jetbrains.kotlin.plugin.serialization` (`2.2.10`) : génération des sérialiseurs `@Serializable`.
+    - `io.github.jan-tennert.supabase:bom:3.2.2` + `postgrest-kt` : client Supabase et lecture des tables Postgrest (version choisie car `3.3+` exige Kotlin `2.3+` et `3.9.0` exige Kotlin `2.4.21`).
+    - `io.ktor:ktor-client-android:3.2.2` : moteur HTTP Android requis par supabase-kt.
+    - `org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0` : désérialisation JSON des réponses Supabase.
+  - Fichiers créés :
+    - `data/source/CatalogDtos.kt` : `CategoryDto`, `RestaurantDto`, `DishDto`, mapping vers les modèles métier et `resolveLocalImageRes()` (repli sur `R.drawable.plat_remplacement`).
+    - `data/source/SupabaseClientProvider.kt` : `SupabaseConfigException` et singleton `SupabaseClientProvider` (`Android.create()`, `requestTimeout = 10.seconds`, `Postgrest`), refuse les valeurs vides ou commençant par `sb_secret_`.
+    - `data/repository/SupabaseCatalogRepository.kt` : implémentation de `CatalogRepository` sans retour silencieux aux données fictives, et singleton partagé `AppCatalogRepository`.
+    - `core/error/CatalogError.kt` : `Throwable.toCatalogErrorMessageRes()` (`error_supabase_not_configured` / `error_network_catalog`).
+    - `app/src/test/java/com/malifood/app/data/source/CatalogDtosTest.kt` : 5 tests unitaires (mapping DTO, repli image, mapping des erreurs).
+  - Fichiers modifiés : `data/repository/{CatalogRepository,FakeCatalogRepository}.kt` (méthodes passées en `suspend`), `feature/{home,search,restaurant,favorites,cart}/*ViewModel.kt` (tous branchés sur `AppCatalogRepository` avec `viewModelScope.launch` et propagation de `CancellationException`), `feature/{home,search,restaurant,favorites,cart}/*Screen.kt` (affichage de `messageRes`), `app/src/main/res/values/strings.xml`, `SUIVI.md`.
+  - Tests unitaires et compilation : `.\gradlew.bat testDebugUnitTest assembleDebug --no-daemon` → **`BUILD SUCCESSFUL in 7m 12s`** (`CartRepositoryTest` : 7/7, `CatalogDtosTest` : 5/5, `ExampleUnitTest` : 1/1, 0 erreur).
+  - Test API Supabase depuis le PC (`sb_publishable_`, sans afficher la clé) : `categories` (`200 OK`, 267 o), `restaurants` (`200 OK`, 765 o), `dishes` (`200 OK`, 1 503 o).
+  - Test sur émulateur (`emulator-5554`, redémarré en daemon avec `-dns-server 8.8.8.8,1.1.1.1` car le DNS proxy `10.0.2.3` ne résolvait pas sur ce partage de connexion) :
+    - **Accueil** : catégories (`Tout`, `Grillades`, `Riz et sauces`, `Pâtes`, `Cuisine malienne`) et plats (*Tacos croustillant* `2 000 FCFA`, *Gâteau au chocolat* `1 500 FCFA`) chargés depuis Supabase avec les bonnes photos locales.
+    - **Recherche** : `braise` → suggestion et résultat *Poulet braisé* (*Chez Maman Fatou*, `2 500 FCFA`, `4,7`).
+    - **Fiche restaurant** : *Chez Djénéba* (*Gâteau au chocolat* disponible, *Lasagnes maison* indisponible avec `plat_remplacement` et bouton désactivé, *Spaghetti maison* disponible).
+    - **Favoris** : ajout de *Gâteau au chocolat* → affiché dans l'onglet Favoris.
+    - **Panier** : ajout de *Gâteau au chocolat* → sous-total `1 500`, livraison `500`, total `2 000 FCFA`, pastille `1`.
+    - **Hors ligne** (Wi-Fi et données mobiles coupés, relance à froid) : `ErrorState` affiché (*« Impossible de charger le catalogue. Vérifiez votre connexion Internet puis réessayez. »*) avec bouton **Réessayer**, aucun plantage ni retour aux données fictives.
+    - **Retour réseau + Réessayer** (`wifi_on = 1`, `mobile_data = 1`) : rechargement réussi du catalogue Supabase.
+  - Git : commit `feat: catalogue lu depuis Supabase (tâche 4.2)` et push normal de `etape-4-serveur` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : tâche 4.3 (Vérification de l'étape 4).
+  - Problèmes : DNS par défaut de l'émulateur non fonctionnel sur partage de connexion (contourné en relançant l'AVD avec `-dns-server 8.8.8.8,1.1.1.1`).
 
 ## Décisions prises
 Aucune pour l'instant.

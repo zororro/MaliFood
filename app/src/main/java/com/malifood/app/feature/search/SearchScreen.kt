@@ -185,7 +185,9 @@ private fun SearchScreenContent(
 
             is SearchUiState.Error -> {
                 ErrorState(
-                    message = uiState.message ?: stringResource(R.string.error_generic),
+                    message = uiState.messageRes?.let { stringResource(it) }
+                        ?: uiState.message
+                        ?: stringResource(R.string.error_generic),
                     onRetry = onRetry,
                     modifier = Modifier.weight(1f)
                 )

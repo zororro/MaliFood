@@ -8,7 +8,7 @@ import com.malifood.app.data.source.FakeCatalogDataSource
 class FakeCatalogRepository(
     private val dataSource: FakeCatalogDataSource = FakeCatalogDataSource
 ) : CatalogRepository {
-    override fun getDishes(): List<Dish> = dataSource.dishes
-    override fun getRestaurants(): List<Restaurant> = dataSource.restaurants
-    override fun getCategories(): List<Category> = dataSource.categories
+    override suspend fun getDishes(): List<Dish> = dataSource.dishes
+    override suspend fun getRestaurants(): List<Restaurant> = dataSource.restaurants
+    override suspend fun getCategories(): List<Category> = dataSource.categories
 }

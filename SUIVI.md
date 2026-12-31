@@ -3,9 +3,9 @@
 Journal partagé entre les agents. À mettre à jour avant et après chaque tâche.
 
 ## Où on en est
-- Étape : 4 (serveur Supabase)
+- Étape : 5
 - Tâche en cours : aucune
-- Prochaine tâche : 4.3
+- Prochaine tâche : à définir
 - Branche : `etape-4-serveur`
 
 ## Tâches de l'étape 1
@@ -40,7 +40,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 |---|---|---|
 | 4.1 | Tables, règles d'accès, données (SQL) | Fait |
 | 4.2 | Connexion de l'application à Supabase (lecture) | Fait |
-| 4.3 | Vérification de l'étape 4 | À faire |
+| 4.3 | Vérification de l'étape 4 | Fait |
 
 Statuts possibles : À faire, En cours, Fait.
 
@@ -234,6 +234,19 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Git : commit `feat: catalogue lu depuis Supabase (tâche 4.2)` et push normal de `etape-4-serveur` vers `origin` (autorisé par l'utilisateur).
   - Ce qui reste : tâche 4.3 (Vérification de l'étape 4).
   - Problèmes : DNS par défaut de l'émulateur non fonctionnel sur partage de connexion (contourné en relançant l'AVD avec `-dns-server 8.8.8.8,1.1.1.1`).
+
+- **2026-12-31 — Antigravity (Gemini Helium)** : tâche 4.3 terminée sur la branche `etape-4-serveur` (fin de l'étape 4).
+  - Vérifications de départ : branche `etape-4-serveur` alignée sur `origin/etape-4-serveur` (4.2 `3e4a1f4` commitée et poussée), `git status` propre.
+  - Pas de nouveau parcours sur émulateur (déjà effectué en tâche 4.2, pour économiser le quota).
+  - Vérifications Gradle : `.\gradlew.bat testDebugUnitTest assembleDebug lintDebug` → **`BUILD SUCCESSFUL in 4m 7s`** (`54 actionable tasks: 9 executed, 45 up-to-date`).
+    - Tests unitaires (`testDebugUnitTest`, `UP-TO-DATE`) : `CartRepositoryTest` `7/7`, `CatalogDtosTest` `5/5`, `ExampleUnitTest` `1/1` (`0` échec, `0` erreur, `0` ignoré).
+    - Compilation (`assembleDebug`, `UP-TO-DATE`) : réussie, `0` erreur.
+    - Analyse statique (`lintDebug`) : **`0` erreur**, **`21` avertissements** (6 `GradleDependency` + 5 `NewerVersionAvailable` dans `libs.versions.toml`, 1 `PluralsCandidate` dans `strings.xml`, 1 `RedundantLabel` dans `AndroidManifest.xml`, 7 `UnusedResources` dans `colors.xml`, 1 `VectorRaster` sur `plat_remplacement.xml`).
+  - Vérification des secrets dans Git : `local.properties` absent de l'index et de l'historique Git (ignoré par `.gitignore:16`). Recherche par motifs sur tous les fichiers suivis (sans afficher aucune valeur) : `0` vraie clé (`sb_publishable_*`, `sb_secret_*` avec suffixe, `sbp_*`, `service_role`, JWT `eyJ*`, URL `*.supabase.co`, mot de passe, etc.). Seule la chaîne littérale de préfixe `sb_secret_` (longueur 10) apparaît dans `SupabaseClientProvider.kt` et `SUIVI.md`.
+  - Documentation : `README.md` mis à jour (catalogue lu depuis Supabase, panier/favoris/« Suivre » encore en mémoire, pas de compte ni de commande, bibliothèques `supabase-kt` / Ktor / Serialization ajoutées, procédure d'exécution des deux fichiers SQL, noms des deux lignes `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` à ajouter dans `local.properties` sans vraies valeurs, rappel sur la mise en pause des projets Supabase gratuits).
+  - Git : commit `docs: vérification de l'étape 4 (tâche 4.3)` et push normal (sans forcer) de `etape-4-serveur` vers `origin` (autorisé par l'utilisateur). Aucune fusion effectuée.
+  - Ce qui reste : fusion éventuelle de `etape-4-serveur` après accord utilisateur et définition des tâches de l'étape 5.
+  - Problèmes : aucun.
 
 ## Décisions prises
 Aucune pour l'instant.

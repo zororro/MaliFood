@@ -5,8 +5,8 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 ## Où on en est
 - Étape : 5
 - Tâche en cours : aucune
-- Prochaine tâche : à définir
-- Branche : `etape-4-serveur`
+- Prochaine tâche : 5.2
+- Branche : `etape-5-comptes`
 
 ## Tâches de l'étape 1
 | Tâche | Contenu | Statut |
@@ -41,6 +41,14 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | 4.1 | Tables, règles d'accès, données (SQL) | Fait |
 | 4.2 | Connexion de l'application à Supabase (lecture) | Fait |
 | 4.3 | Vérification de l'étape 4 | Fait |
+
+## Tâches de l'étape 5
+| Tâche | Contenu | Statut |
+|---|---|---|
+| 5.1 | Profils et adresses (SQL) | Fait |
+| 5.2 | Inscription, connexion, déconnexion, session | À faire |
+| 5.3 | Profil et adresses dans l'application | À faire |
+| 5.4 | Vérification de l'étape 5 | À faire |
 
 Statuts possibles : À faire, En cours, Fait.
 
@@ -248,5 +256,18 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Ce qui reste : fusion éventuelle de `etape-4-serveur` après accord utilisateur et définition des tâches de l'étape 5.
   - Problèmes : aucun.
 
+- **2027-01-01 — Antigravity (Gemini Helium)** : tâche 5.1 terminée sur la branche `etape-5-comptes`.
+  - Préparation : `master` confirmé avec la fusion de l'étape 4 (`5664ac0 Merge branch 'etape-4-serveur'`). Un fichier vide `supabase/migrations/002_comptes.sql` (0 octet, non suivi) était présent dans le dépôt au démarrage ; il a été remplacé par la migration demandée. Branche `etape-5-comptes` créée depuis `master`.
+  - Décision documentée dans `AGENTS.md`, `SUIVI.md` et `README.md` : version 1 avec e-mail et mot de passe ; téléphone obligatoire dans le profil, non vérifié ; connexion par SMS plus tard.
+  - Fichiers créés/modifiés :
+    - `supabase/migrations/002_comptes.sql` : tables `profiles` (`id` lié à `auth.users` en cascade, `full_name`, `phone`, `role` défaut `'client'` parmi `client`/`restaurateur`/`admin`, `created_at`) et `addresses` (`id`, `user_id` lié à `auth.users` en cascade, `label`, `address`, `neighborhood`, `is_default`, `created_at`), index `idx_addresses_user_id` et index unique partiel `idx_addresses_one_default_per_user` (une seule adresse principale par utilisateur), fonction `handle_new_user()` (`security definer`, `set search_path = ''`, rôle toujours forcé à `'client'`, `revoke all` sur la fonction) et déclencheur `on_auth_user_created`. RLS activée sur les deux tables ; aucun droit pour `anon` ; `authenticated` lit son profil et ne modifie que `full_name` et `phone` (droits par colonne) ; `authenticated` lit, ajoute, supprime et modifie (`label`, `address`, `neighborhood`, `is_default`) uniquement ses propres adresses. Script idempotent (relançable sans erreur, ne supprime aucune donnée).
+    - `supabase/README.md` : procédure d'exécution et requêtes de vérification (RLS, règles `pg_policies`, droits de table et de colonne, déclencheur et index unique).
+    - `AGENTS.md`, `README.md`, `SUIVI.md` (ajout du tableau de l'étape 5, décision d'authentification, 5.1 « Fait »).
+  - Aucune connexion à Supabase, aucun fichier Android modifié.
+  - **Statut d'exécution** : **SQL non encore exécuté**.
+  - Git : commit `feat: profils et adresses (tâche 5.1)` et push normal (sans forcer) de `etape-5-comptes` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : tâche 5.2 (Inscription, connexion, déconnexion, session) et exécution de `002_comptes.sql` dans Supabase par l'utilisateur.
+  - Problèmes : fichier vide non suivi `supabase/migrations/002_comptes.sql` présent avant démarrage (signalé).
+
 ## Décisions prises
-Aucune pour l'instant.
+- **2027-01-01 — Authentification (version 1)** : connexion par e-mail et mot de passe ; téléphone obligatoire dans le profil, non vérifié ; connexion par SMS plus tard.

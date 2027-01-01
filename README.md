@@ -25,6 +25,9 @@ Limitations actuelles :
 - La lecture du catalogue nécessite une connexion Internet (en cas d'absence de réseau ou d'erreur serveur, un écran d'erreur avec **Réessayer** s'affiche, sans retour silencieux aux données fictives).
 - Les images des plats restent stockées localement dans l'application (pas encore dans Supabase Storage).
 
+Décision d'authentification (version 1) :
+- Connexion par **e-mail et mot de passe** ; numéro de **téléphone obligatoire dans le profil**, non vérifié ; connexion par **SMS** prévue plus tard.
+
 ## Captures d'écran (étapes 2 et 3)
 | Accueil | Recherche | Fiche restaurant | Favoris | Panier |
 |---|---|---|---|---|

@@ -5,8 +5,8 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 ## Où on en est
 - Étape : 6
 - Tâche en cours : aucune
-- Prochaine tâche : à définir
-- Branche : `etape-5-comptes`
+- Prochaine tâche : 6.2
+- Branche : `etape-6-commandes`
 
 ## Tâches de l'étape 1
 | Tâche | Contenu | Statut |
@@ -49,6 +49,14 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | 5.2 | Inscription, connexion, déconnexion, session | Fait |
 | 5.3 | Profil et adresses dans l'application | Fait |
 | 5.4 | Vérification de l'étape 5 | Fait |
+
+## Tâches de l'étape 6
+| Tâche | Contenu | Statut |
+|---|---|---|
+| 6.1 | Commandes (SQL) | Fait |
+| 6.2 | Passer la commande depuis le panier | À faire |
+| 6.3 | Suivi et historique | À faire |
+| 6.4 | Vérification de l'étape 6 | À faire |
 
 Statuts possibles : À faire, En cours, Fait.
 
@@ -310,6 +318,18 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Git : commit `docs: vérification de l'étape 5 (tâche 5.4)` et push normal (sans forcer) de `etape-5-comptes` vers `origin` (autorisé par l'utilisateur). Aucune fusion effectuée.
   - Ce qui reste : fusion éventuelle de `etape-5-comptes` après accord utilisateur et définition des tâches de l'étape 6.
   - Problèmes : une première exécution de `lintAnalyzeDebug` avec le daemon a stagné (arrêtée puis relancée avec `--no-daemon`, réussie en 4 min 1 s).
+
+- **2027-01-02 — Antigravity (Gemini Helium)** : fusion de `etape-5-comptes` dans `master` (`9ec53fd`, `--no-ff`, poussée sur `origin/master`, aucune branche supprimée) puis tâche 6.1 terminée sur la branche `etape-6-commandes`.
+  - Préparation : `etape-5-comptes` confirmée propre et alignée `0/0` sur `origin/etape-5-comptes` (`286725f`), `.\gradlew.bat assembleDebug` réussi (`BUILD SUCCESSFUL in 30s`, 38 tâches `up-to-date`). Branche `etape-6-commandes` créée depuis `master`.
+  - Fichiers créés/modifiés :
+    - `supabase/migrations/004_commandes.sql` : tables `orders` (copies figées adresse/téléphone, sous-total, frais 500 FCFA, total, paiement `A_LA_LIVRAISON`, statut initial `EN_ATTENTE`, motif obligatoire pour `REFUSEE`/`ANNULEE`, `unique (user_id, client_request_id)`, `created_at`, `updated_at`), `order_items` (copies figées nom et prix unitaire, quantité 1–20, total de ligne) et `order_status_events` (historique horodaté). Déclencheurs `enforce_order_status_transition` (transitions logiques uniquement + motif obligatoire) et `log_order_status_event` (y compris changements manuels dans Supabase). Fonctions `create_order` (calcul serveur des prix, vérification adresse/disponibilité/restaurant unique/quantités 1–20, verrou transactionnel `pg_advisory_xact_lock` anti-doublon) et `cancel_order` (seulement sa commande en `EN_ATTENTE`, motif obligatoire), `security definer` + `set search_path = ''`, exécutables uniquement par `authenticated`. RLS activée en lecture seule sur les 3 tables (`anon` sans droit, aucune écriture directe). Script idempotent.
+    - `supabase/README.md` : procédure d'exécution, requêtes de vérification (RLS, droits tables/fonctions, règles et déclencheurs) et commandes SQL pour changer un statut à la main.
+    - `SUIVI.md` : tableau de l'étape 6 ajouté, 6.1 « Fait », « Prochaine tâche : 6.2 ».
+  - Aucune connexion à Supabase, aucun code Android modifié.
+  - **Statut d'exécution** : **SQL non encore exécuté**.
+  - Git : commit `feat: commandes côté serveur (tâche 6.1)` et push normal (sans forcer) de `etape-6-commandes` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : exécuter `supabase/migrations/004_commandes.sql` dans Supabase, puis tâche 6.2 (Passer la commande depuis le panier).
+  - Problèmes : aucun.
 
 ## Décisions prises
 - **2027-01-01 — Authentification (version 1)** : connexion par e-mail et mot de passe ; téléphone obligatoire dans le profil, non vérifié ; connexion par SMS plus tard.

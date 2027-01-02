@@ -9,6 +9,7 @@ Ce dossier contient les scripts SQL pour créer le catalogue MaliFood dans **Sup
 - `seed.sql` : insère les mêmes données de démonstration que `FakeCatalogDataSource.kt` (**6 catégories**, **2 restaurants**, **7 plats**). Il peut être relancé plusieurs fois sans créer de doublons.
 - `migrations/002_comptes.sql` : crée les tables `profiles` et `addresses`, le déclencheur `on_auth_user_created` qui crée le profil avec le rôle forcé `'client'` à partir de `full_name` et `phone`, l'index unique garantissant une seule adresse principale par utilisateur, active **RLS** et restreint strictement les droits (`anon` n'a aucun droit, `UPDATE` limité aux colonnes éditables). Il peut être relancé sans erreur et ne supprime aucune donnée.
 - `migrations/003_adresses.sql` : crée la fonction `set_default_address(target_address_id uuid)` (`security invoker`, `set search_path = ''`, réservée à `authenticated`) pour changer l'adresse principale dans une seule transaction sans erreur de doublon. Idempotent.
+- `migrations/004_commandes.sql` : crée les tables `orders`, `order_items` et `order_status_events`, les déclencheurs de validation et d'historisation des statuts, les fonctions `create_order` et `cancel_order` (`security definer`, `set search_path = ''`, exécutables uniquement par `authenticated`), active **RLS** en lecture seule (`anon` sans droit). Idempotent. **SQL non encore exécuté**.
 
 Les colonnes `cover_image_name` et `image_name` stockent pour l'instant le nom de l'image locale sans extension (ex. `plat_tacos`, `plat_poulet_braise`, `plat_remplacement`). Le stockage distant des photos viendra dans une étape ultérieure.
 
@@ -167,3 +168,95 @@ where routine_schema = 'public'
   and grantee in ('anon', 'authenticated', 'PUBLIC')
 order by grantee, privilege_type;
 ```
+
+## Migration 004 — Commandes et historique (`004_commandes.sql`)
+
+> **Statut** : **SQL non encore exécuté** sur Supabase.
+
+### Comment l'exécuter dans le SQL Editor de Supabase
+1. Ouvre ton projet dans le tableau de bord Supabase.
+2. Dans le menu de gauche, clique sur **SQL Editor** puis **New query**.
+3. Copie-colle tout le contenu de `supabase/migrations/004_commandes.sql` et clique sur **Run**.
+
+*(Script idempotent : il peut être relancé sans erreur et ne supprime aucune donnée.)*
+
+### Requêtes de vérification pour les commandes
+
+#### 1. Vérifier que RLS est activée sur les trois tables
+Résultat attendu : `rowsecurity = true` pour `orders`, `order_items` et `order_status_events`.
+
+```sql
+select schemaname, tablename, rowsecurity
+from pg_tables
+where schemaname = 'public'
+  and tablename in ('orders', 'order_items', 'order_status_events')
+order by tablename;
+```
+
+#### 2. Vérifier les droits SQL des tables et des fonctions
+Résultat attendu :
+- Tables : aucune ligne pour `anon` ni `PUBLIC` ; uniquement `SELECT` pour `authenticated`.
+- Fonctions `create_order` et `cancel_order` : uniquement `EXECUTE` pour `authenticated`.
+- Fonctions de déclencheur (`enforce_order_status_transition`, `log_order_status_event`) : aucune ligne pour `anon`, `authenticated` ni `PUBLIC`.
+
+```sql
+select table_name, grantee, privilege_type
+from information_schema.role_table_grants
+where table_schema = 'public'
+  and table_name in ('orders', 'order_items', 'order_status_events')
+  and grantee in ('anon', 'authenticated', 'PUBLIC')
+order by table_name, grantee, privilege_type;
+
+select routine_name, grantee, privilege_type
+from information_schema.role_routine_grants
+where routine_schema = 'public'
+  and routine_name in (
+      'create_order',
+      'cancel_order',
+      'enforce_order_status_transition',
+      'log_order_status_event'
+  )
+  and grantee in ('anon', 'authenticated', 'PUBLIC')
+order by routine_name, grantee, privilege_type;
+```
+
+#### 3. Vérifier les règles RLS actives et les déclencheurs
+Résultat attendu : uniquement des règles `SELECT` pour `{authenticated}` sur les trois tables, et les deux déclencheurs présents sur `orders`.
+
+```sql
+select tablename, policyname, cmd, roles
+from pg_policies
+where schemaname = 'public'
+  and tablename in ('orders', 'order_items', 'order_status_events')
+order by tablename, policyname;
+
+select trigger_name, event_manipulation, action_timing
+from information_schema.triggers
+where event_object_schema = 'public'
+  and event_object_table = 'orders'
+order by trigger_name;
+```
+
+### Comment changer le statut d'une commande à la main (pour les tests de l'étape 6)
+Ordre logique autorisé :
+`EN_ATTENTE → CONFIRMEE → EN_PREPARATION → PRETE → EN_LIVRAISON → LIVREE` (plus `REFUSEE` et `ANNULEE` uniquement depuis `EN_ATTENTE`, avec un motif obligatoire).
+
+Dans le **SQL Editor** (ou le **Table Editor** sur la table `orders`), remplace `ID_COMMANDE` par l'UUID de la commande :
+
+```sql
+-- Accepter la commande
+update public.orders set status = 'CONFIRMEE' where id = 'ID_COMMANDE';
+
+-- Étapes suivantes (une par une)
+update public.orders set status = 'EN_PREPARATION' where id = 'ID_COMMANDE';
+update public.orders set status = 'PRETE' where id = 'ID_COMMANDE';
+update public.orders set status = 'EN_LIVRAISON' where id = 'ID_COMMANDE';
+update public.orders set status = 'LIVREE' where id = 'ID_COMMANDE';
+
+-- Ou refuser une commande encore en attente (motif obligatoire)
+update public.orders
+set status = 'REFUSEE', status_reason = 'Rupture de stock'
+where id = 'ID_COMMANDE';
+```
+
+Chaque changement valide est automatiquement horodaté et ajouté à `public.order_status_events`. Une transition invalide (ex. `EN_ATTENTE → LIVREE`) ou un refus/annulation sans motif est bloqué par le déclencheur.

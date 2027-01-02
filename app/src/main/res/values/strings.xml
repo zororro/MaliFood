@@ -66,4 +66,27 @@
     <string name="cd_remove_from_cart">Retirer %1$s du panier</string>
     <string name="error_supabase_not_configured">Configuration Supabase manquante. Renseignez SUPABASE_URL et SUPABASE_PUBLISHABLE_KEY dans local.properties.</string>
     <string name="error_network_catalog">Impossible de charger le catalogue. Vérifiez votre connexion Internet puis réessayez.</string>
+    <string name="auth_tagline">Manger bien, vivre mieux !</string>
+    <string name="action_create_account">Créer un compte</string>
+    <string name="action_sign_in">Se connecter</string>
+    <string name="action_sign_out">Se déconnecter</string>
+    <string name="auth_label_full_name">Nom et prénom</string>
+    <string name="auth_label_phone">Téléphone</string>
+    <string name="auth_phone_prefix">+223</string>
+    <string name="auth_label_email">E-mail</string>
+    <string name="auth_label_password">Mot de passe</string>
+    <string name="auth_label_confirm_password">Confirmation du mot de passe</string>
+    <string name="auth_action_show_password">Afficher</string>
+    <string name="auth_action_hide_password">Masquer</string>
+    <string name="auth_error_required">Ce champ est obligatoire</string>
+    <string name="auth_error_invalid_email">Adresse e-mail invalide</string>
+    <string name="auth_error_invalid_phone">Entrez 8 chiffres après +223</string>
+    <string name="auth_error_password_too_short">Le mot de passe doit contenir au moins 8 caractères</string>
+    <string name="auth_error_passwords_mismatch">Les mots de passe ne correspondent pas</string>
+    <string name="auth_error_email_already_used">Cette adresse e-mail est déjà utilisée</string>
+    <string name="auth_error_invalid_credentials">E-mail ou mot de passe incorrect</string>
+    <string name="auth_error_network">Connexion Internet impossible. Vérifiez votre réseau puis réessayez.</string>
+    <string name="auth_error_generic">Une erreur est survenue. Veuillez réessayer.</string>
+    <string name="sign_out_dialog_title">Se déconnecter ?</string>
+    <string name="sign_out_dialog_message">Votre panier et vos favoris en mémoire seront vidés.</string>
 </resources>

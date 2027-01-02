@@ -13,6 +13,10 @@ import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.malifood.app.R
 
+const val WELCOME_ROUTE = "welcome"
+const val SIGN_UP_ROUTE = "sign_up"
+const val SIGN_IN_ROUTE = "sign_in"
+
 const val SEARCH_ROUTE = "search"
 const val RESTAURANT_ROUTE_PREFIX = "restaurant"
 const val RESTAURANT_ARG_ID = "restaurantId"

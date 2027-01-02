@@ -5,7 +5,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 ## Où on en est
 - Étape : 5
 - Tâche en cours : aucune
-- Prochaine tâche : 5.2
+- Prochaine tâche : 5.3
 - Branche : `etape-5-comptes`
 
 ## Tâches de l'étape 1
@@ -46,7 +46,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | Tâche | Contenu | Statut |
 |---|---|---|
 | 5.1 | Profils et adresses (SQL) | Fait |
-| 5.2 | Inscription, connexion, déconnexion, session | À faire |
+| 5.2 | Inscription, connexion, déconnexion, session | Fait |
 | 5.3 | Profil et adresses dans l'application | À faire |
 | 5.4 | Vérification de l'étape 5 | À faire |
 
@@ -268,6 +268,16 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Git : commit `feat: profils et adresses (tâche 5.1)` et push normal (sans forcer) de `etape-5-comptes` vers `origin` (autorisé par l'utilisateur).
   - Ce qui reste : tâche 5.2 (Inscription, connexion, déconnexion, session) et exécution de `002_comptes.sql` dans Supabase par l'utilisateur.
   - Problèmes : fichier vide non suivi `supabase/migrations/002_comptes.sql` présent avant démarrage (signalé).
+
+- **2027-01-02 — Antigravity (Gemini Helium)** : tâche 5.2 terminée sur la branche `etape-5-comptes`.
+  - Bibliothèque ajoutée : `io.github.jan-tennert.supabase:auth-kt` (version `3.2.2` gérée par `supabase-bom`) via `gradle/libs.versions.toml` et `app/build.gradle.kts` ; `install(Auth)` ajouté dans `SupabaseClientProvider.kt`. Aucune autre bibliothèque.
+  - Fichiers créés/modifiés : `data/repository/AuthRepository.kt` (`signUp` envoie uniquement `full_name` et `phone`, jamais `role` ; `signIn`, `signOut`, `sessionState`, aucun mot de passe ni jeton journalisé), `core/error/AuthError.kt` (messages français dont `email_address_invalid`), `feature/auth/{AuthValidation,AuthViewModels,WelcomeScreen,SignUpScreen,SignInScreen}.kt`, `core/navigation/{Destinations,MaliFoodNavigation}.kt` (`NavHost` auth séparé sans barre du bas, démonté après connexion), `feature/profile/{ProfileScreen,ProfileViewModel}.kt` (bouton « Se déconnecter » avec confirmation, vide panier et favoris en mémoire), `app/src/main/res/values/strings.xml`, `app/src/test/java/com/malifood/app/feature/auth/AuthValidationTest.kt`, `SUIVI.md`.
+  - Vérifications : `.\gradlew.bat testDebugUnitTest assembleDebug` → **`BUILD SUCCESSFUL in 9s`** (`AuthValidationTest` `7/7`, `CartRepositoryTest` `7/7`, `CatalogDtosTest` `5/5`, `ExampleUnitTest` `1/1`, `0` échec).
+  - Tests manuels : création de compte et connexion testées à la main sur téléphone par le porteur du projet. Mauvais mot de passe vérifié sur émulateur (`E-mail ou mot de passe incorrect`). **À vérifier en 5.4** : persistance de la session après fermeture complète et déconnexion complète.
+  - Note : fichier non suivi `application.backup` laissé intact (non commité).
+  - Git : commit `feat: inscription et connexion (tâche 5.2)` sur `etape-5-comptes`.
+  - Ce qui reste : tâche 5.3 (Profil et adresses dans l'application).
+  - Problèmes : aucun bloquant.
 
 ## Décisions prises
 - **2027-01-01 — Authentification (version 1)** : connexion par e-mail et mot de passe ; téléphone obligatoire dans le profil, non vérifié ; connexion par SMS plus tard.

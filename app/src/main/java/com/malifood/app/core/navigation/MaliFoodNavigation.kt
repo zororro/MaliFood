@@ -24,7 +24,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.malifood.app.core.components.LoadingState
+import com.malifood.app.data.repository.AppAuthRepository
+import com.malifood.app.data.repository.AuthSessionState
 import com.malifood.app.data.repository.InMemoryCartRepository
+import com.malifood.app.feature.auth.SignInScreen
+import com.malifood.app.feature.auth.SignUpScreen
+import com.malifood.app.feature.auth.WelcomeScreen
 import com.malifood.app.feature.cart.CartScreen
 import com.malifood.app.feature.favorites.FavoritesScreen
 import com.malifood.app.feature.home.HomeScreen
@@ -34,6 +40,50 @@ import com.malifood.app.feature.search.SearchScreen
 
 @Composable
 fun MaliFoodNavigation() {
+    val sessionState by AppAuthRepository.sessionState.collectAsState()
+
+    when (sessionState) {
+        AuthSessionState.Loading -> {
+            LoadingState(modifier = Modifier.fillMaxSize())
+        }
+        AuthSessionState.Unauthenticated -> {
+            AuthNavigation()
+        }
+        is AuthSessionState.Authenticated -> {
+            MainNavigation()
+        }
+    }
+}
+
+@Composable
+private fun AuthNavigation() {
+    val navController = rememberNavController()
+    NavHost(
+        navController = navController,
+        startDestination = WELCOME_ROUTE,
+        modifier = Modifier.fillMaxSize()
+    ) {
+        composable(WELCOME_ROUTE) {
+            WelcomeScreen(
+                onCreateAccountClick = {
+                    navController.navigate(SIGN_UP_ROUTE) { launchSingleTop = true }
+                },
+                onSignInClick = {
+                    navController.navigate(SIGN_IN_ROUTE) { launchSingleTop = true }
+                }
+            )
+        }
+        composable(SIGN_UP_ROUTE) {
+            SignUpScreen(onBack = { navController.popBackStack() })
+        }
+        composable(SIGN_IN_ROUTE) {
+            SignInScreen(onBack = { navController.popBackStack() })
+        }
+    }
+}
+
+@Composable
+private fun MainNavigation() {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination

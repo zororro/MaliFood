@@ -21,6 +21,8 @@ const val SEARCH_ROUTE = "search"
 const val RESTAURANT_ROUTE_PREFIX = "restaurant"
 const val RESTAURANT_ARG_ID = "restaurantId"
 const val RESTAURANT_ROUTE = "$RESTAURANT_ROUTE_PREFIX/{$RESTAURANT_ARG_ID}"
+const val MY_INFO_ROUTE = "profile_info"
+const val ADDRESSES_ROUTE = "profile_addresses"
 
 fun restaurantRoute(restaurantId: String): String = "$RESTAURANT_ROUTE_PREFIX/$restaurantId"
 

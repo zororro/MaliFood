@@ -89,4 +89,24 @@
     <string name="auth_error_generic">Une erreur est survenue. Veuillez réessayer.</string>
     <string name="sign_out_dialog_title">Se déconnecter ?</string>
     <string name="sign_out_dialog_message">Votre panier et vos favoris en mémoire seront vidés.</string>
+    <string name="profile_my_info">Mes informations</string>
+    <string name="profile_my_addresses">Mes adresses</string>
+    <string name="profile_empty">Profil introuvable</string>
+    <string name="profile_info_saved">Informations mises à jour</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_edit">Modifier</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_add_address">Ajouter une adresse</string>
+    <string name="action_edit_address">Modifier l\'adresse</string>
+    <string name="action_set_default_address">Définir principale</string>
+    <string name="address_badge_default">Principale</string>
+    <string name="address_label_field">Libellé</string>
+    <string name="address_label_placeholder">Maison, Bureau…</string>
+    <string name="address_street_field">Adresse</string>
+    <string name="address_neighborhood_field">Quartier (facultatif)</string>
+    <string name="address_set_default_checkbox">Adresse principale</string>
+    <string name="empty_addresses">Vous n\'avez pas encore d\'adresse</string>
+    <string name="delete_address_dialog_title">Supprimer l\'adresse ?</string>
+    <string name="delete_address_dialog_message">Voulez-vous supprimer « %1$s » de vos adresses ?</string>
+    <string name="account_error_generic">Impossible d\'accéder à vos données. Vérifiez votre connexion puis réessayez.</string>
 </resources>

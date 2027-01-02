@@ -34,6 +34,8 @@ import com.malifood.app.feature.auth.WelcomeScreen
 import com.malifood.app.feature.cart.CartScreen
 import com.malifood.app.feature.favorites.FavoritesScreen
 import com.malifood.app.feature.home.HomeScreen
+import com.malifood.app.feature.profile.AddressesScreen
+import com.malifood.app.feature.profile.ProfileInfoScreen
 import com.malifood.app.feature.profile.ProfileScreen
 import com.malifood.app.feature.restaurant.RestaurantScreen
 import com.malifood.app.feature.search.SearchScreen
@@ -102,7 +104,9 @@ private fun MainNavigation() {
                     val selected = currentDestination?.hierarchy?.any {
                         it.route == destination.route ||
                             (destination == MaliFoodDestination.HOME &&
-                                (it.route == SEARCH_ROUTE || it.route == RESTAURANT_ROUTE))
+                                (it.route == SEARCH_ROUTE || it.route == RESTAURANT_ROUTE)) ||
+                            (destination == MaliFoodDestination.PROFILE &&
+                                (it.route == MY_INFO_ROUTE || it.route == ADDRESSES_ROUTE))
                     } == true
 
                     NavigationBarItem(
@@ -211,7 +215,24 @@ private fun MainNavigation() {
                 )
             }
             composable(MaliFoodDestination.PROFILE.route) {
-                ProfileScreen()
+                ProfileScreen(
+                    onMyInfoClick = {
+                        navController.navigate(MY_INFO_ROUTE) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onMyAddressesClick = {
+                        navController.navigate(ADDRESSES_ROUTE) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+            composable(MY_INFO_ROUTE) {
+                ProfileInfoScreen(onBack = { navController.popBackStack() })
+            }
+            composable(ADDRESSES_ROUTE) {
+                AddressesScreen(onBack = { navController.popBackStack() })
             }
         }
     }

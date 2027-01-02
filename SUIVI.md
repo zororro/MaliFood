@@ -5,7 +5,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 ## Où on en est
 - Étape : 5
 - Tâche en cours : aucune
-- Prochaine tâche : 5.3
+- Prochaine tâche : 5.4
 - Branche : `etape-5-comptes`
 
 ## Tâches de l'étape 1
@@ -47,7 +47,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 |---|---|---|
 | 5.1 | Profils et adresses (SQL) | Fait |
 | 5.2 | Inscription, connexion, déconnexion, session | Fait |
-| 5.3 | Profil et adresses dans l'application | À faire |
+| 5.3 | Profil et adresses dans l'application | Fait |
 | 5.4 | Vérification de l'étape 5 | À faire |
 
 Statuts possibles : À faire, En cours, Fait.
@@ -279,5 +279,24 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Ce qui reste : tâche 5.3 (Profil et adresses dans l'application).
   - Problèmes : aucun bloquant.
 
+- **2027-01-02 — Antigravity (Gemini Helium)** : tâche 5.3 terminée sur la branche `etape-5-comptes`.
+  - Migration SQL ajoutée (**non encore exécutée**) : `supabase/migrations/003_adresses.sql` crée la fonction transactionnelle `public.set_default_address(target_address_id uuid)` (`security invoker`, `set search_path = ''`, `revoke all` de `public, anon`, `grant execute` uniquement à `authenticated`) pour changer l'adresse principale sans jamais provoquer d'erreur de doublon sur `idx_addresses_one_default_per_user`. Documentée dans `supabase/README.md`.
+  - Modèles, DTOs et dépôts créés : `data/model/{UserProfile,DeliveryAddress}.kt`, `data/source/AccountDtos.kt` (`ProfileUpdateDto` limité à `full_name` et `phone` ; `AddressUpdateDto` limité à `label`, `address`, `neighborhood`), `core/error/AccountError.kt`, `data/repository/{ProfileRepository,AddressRepository}.kt`.
+  - Validation réutilisée et étendue dans `feature/auth/AuthValidation.kt` (`stripMalianCountryCode`, `validateProfileInfoForm`, `validateAddressForm`).
+  - Écrans et ViewModels créés/modifiés :
+    - `feature/profile/{ProfileScreen,ProfileViewModel}.kt` : nom, e-mail, téléphone, « Mes informations », « Mes adresses », « Se déconnecter » (aucune autre ligne inactive ; la déconnexion vide profil en cache, panier et favoris).
+    - `feature/profile/{ProfileInfoScreen,ProfileInfoViewModel}.kt` : modification du nom et du téléphone uniquement, flèche retour, états chargement/vide/erreur/contenu.
+    - `feature/profile/{AddressesScreen,AddressesViewModel}.kt` : lister, ajouter, modifier, supprimer avec confirmation, définir comme principale (via RPC `set_default_address` ; première adresse créée directement principale), flèche retour, états chargement/vide/erreur/contenu.
+    - `core/navigation/{Destinations,MaliFoodNavigation}.kt` : routes `MY_INFO_ROUTE` et `ADDRESSES_ROUTE` (onglet Profil actif).
+    - `app/src/main/res/values/strings.xml`, `app/src/test/java/com/malifood/app/feature/profile/ProfileAndAddressTest.kt`.
+  - Vérifications : `.\gradlew.bat testDebugUnitTest assembleDebug` → **`BUILD SUCCESSFUL in 2m`** (`45 actionable tasks: 18 executed, 27 up-to-date`). Tests unitaires : `AuthValidationTest` `7/7`, `CartRepositoryTest` `7/7`, `CatalogDtosTest` `5/5`, `ProfileAndAddressTest` `4/4`, `ExampleUnitTest` `1/1` (`0` échec). Aucune nouvelle bibliothèque ajoutée.
+  - Pas de long parcours sur émulateur (pour économiser le quota) : tests manuels prévus sur le téléphone du porteur.
+  - Note pour l'étape 10 ajoutée dans `SUIVI.md` (commentaires et avis ; administration web sécurisée séparée utilisant le même Supabase).
+  - Fichier non suivi `application.backup` laissé intact (non commité).
+  - Git : commit `feat: profil et adresses (tâche 5.3)` et push normal (sans forcer) de `etape-5-comptes` vers `origin` (autorisé par l'utilisateur).
+  - Ce qui reste : exécuter `supabase/migrations/003_adresses.sql` dans Supabase, tester sur téléphone, puis tâche 5.4 (Vérification de l'étape 5).
+  - Problèmes : aucun.
+
 ## Décisions prises
 - **2027-01-01 — Authentification (version 1)** : connexion par e-mail et mot de passe ; téléphone obligatoire dans le profil, non vérifié ; connexion par SMS plus tard.
+- **2027-01-02 — Notes pour l'étape 10** : commentaires et avis ; administration sous forme de site web sécurisé, séparé de l'application Android, utilisant le même Supabase.

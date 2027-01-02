@@ -8,6 +8,7 @@ Ce dossier contient les scripts SQL pour créer le catalogue MaliFood dans **Sup
 - `migrations/001_catalogue.sql` : crée les tables `categories`, `restaurants` et `dishes`, les clés étrangères, les contraintes (prix entier en FCFA strictement positif, notes entre 0 et 5, etc.), active **Row Level Security (RLS)** et autorise uniquement la lecture (`SELECT`) aux rôles `anon` et `authenticated`.
 - `seed.sql` : insère les mêmes données de démonstration que `FakeCatalogDataSource.kt` (**6 catégories**, **2 restaurants**, **7 plats**). Il peut être relancé plusieurs fois sans créer de doublons.
 - `migrations/002_comptes.sql` : crée les tables `profiles` et `addresses`, le déclencheur `on_auth_user_created` qui crée le profil avec le rôle forcé `'client'` à partir de `full_name` et `phone`, l'index unique garantissant une seule adresse principale par utilisateur, active **RLS** et restreint strictement les droits (`anon` n'a aucun droit, `UPDATE` limité aux colonnes éditables). Il peut être relancé sans erreur et ne supprime aucune donnée.
+- `migrations/003_adresses.sql` : crée la fonction `set_default_address(target_address_id uuid)` (`security invoker`, `set search_path = ''`, réservée à `authenticated`) pour changer l'adresse principale dans une seule transaction sans erreur de doublon. Idempotent.
 
 Les colonnes `cover_image_name` et `image_name` stockent pour l'instant le nom de l'image locale sans extension (ex. `plat_tacos`, `plat_poulet_braise`, `plat_remplacement`). Le stockage distant des photos viendra dans une étape ultérieure.
 
@@ -145,3 +146,24 @@ where schemaname = 'public'
 
 #### 5. Test rapide d'absence d'élévation de privilège (en tant qu'utilisateur connecté)
 Si un utilisateur connecté tente de modifier son rôle depuis l'application (`update public.profiles set role = 'admin' where id = auth.uid();`), PostgreSQL refuse la requête avec une erreur de permission (`permission denied for table profiles`). De même, si un appel d'inscription transmet `{"role": "admin"}` dans les métadonnées utilisateur, le profil créé aura quand même `role = 'client'`.
+
+## Migration 003 — Adresse principale atomique (`003_adresses.sql`)
+
+### Comment l'exécuter dans le SQL Editor de Supabase
+1. Ouvre ton projet dans le tableau de bord Supabase.
+2. Dans le menu de gauche, clique sur **SQL Editor** puis **New query**.
+3. Copie-colle tout le contenu de `supabase/migrations/003_adresses.sql` et clique sur **Run**.
+
+*(Script idempotent : il peut être relancé sans erreur et ne supprime aucune donnée.)*
+
+### Vérification des droits sur la fonction
+Résultat attendu : seul `authenticated` dispose de `EXECUTE` (aucune ligne pour `anon` ni `PUBLIC`).
+
+```sql
+select routine_name, grantee, privilege_type
+from information_schema.role_routine_grants
+where routine_schema = 'public'
+  and routine_name = 'set_default_address'
+  and grantee in ('anon', 'authenticated', 'PUBLIC')
+order by grantee, privilege_type;
+```

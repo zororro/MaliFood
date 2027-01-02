@@ -49,6 +49,54 @@ fun isValidMalianPhone(rawPhone: String): Boolean =
 fun formatMalianPhoneE164(rawPhone: String): String =
     "+223${extractLocalMalianPhoneDigits(rawPhone)}"
 
+fun stripMalianCountryCode(storedPhone: String): String {
+    val cleaned = storedPhone.trim().filterNot { it.isWhitespace() || it == '-' }
+    return if (cleaned.startsWith("+223")) cleaned.removePrefix("+223") else cleaned
+}
+
+data class ProfileInfoFormErrors(
+    val fullNameError: AuthFieldError? = null,
+    val phoneError: AuthFieldError? = null
+) {
+    val hasErrors: Boolean
+        get() = fullNameError != null || phoneError != null
+}
+
+fun validateProfileInfoForm(
+    fullName: String,
+    phoneDigits: String
+): ProfileInfoFormErrors {
+    val fullNameError = if (fullName.trim().isEmpty()) AuthFieldError.REQUIRED else null
+
+    val cleanedPhone = extractLocalMalianPhoneDigits(phoneDigits)
+    val phoneError = when {
+        cleanedPhone.isEmpty() -> AuthFieldError.REQUIRED
+        !MALIAN_PHONE_DIGITS_REGEX.matches(cleanedPhone) -> AuthFieldError.INVALID_PHONE
+        else -> null
+    }
+
+    return ProfileInfoFormErrors(
+        fullNameError = fullNameError,
+        phoneError = phoneError
+    )
+}
+
+data class AddressFormErrors(
+    val labelError: AuthFieldError? = null,
+    val addressError: AuthFieldError? = null
+) {
+    val hasErrors: Boolean
+        get() = labelError != null || addressError != null
+}
+
+fun validateAddressForm(
+    label: String,
+    address: String
+): AddressFormErrors = AddressFormErrors(
+    labelError = if (label.trim().isEmpty()) AuthFieldError.REQUIRED else null,
+    addressError = if (address.trim().isEmpty()) AuthFieldError.REQUIRED else null
+)
+
 fun validateSignUpForm(
     fullName: String,
     phoneDigits: String,

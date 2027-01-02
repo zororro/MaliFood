@@ -2,11 +2,13 @@
 
 Ce dossier contient les scripts SQL pour créer le catalogue MaliFood dans **Supabase (PostgreSQL)**.
 
-> **Statut actuel** : SQL non encore exécuté sur un projet Supabase. Aucune clé ni aucun mot de passe n'est présent dans ce dépôt.
+> **Statut actuel** : `001_catalogue.sql` et `seed.sql` ont été testés côté lecture API en tâche 4.2 ; `002_comptes.sql` est **non encore exécuté** sur un projet Supabase. Aucune clé ni aucun mot de passe n'est présent dans ce dépôt.
 
 ## Fichiers
 - `migrations/001_catalogue.sql` : crée les tables `categories`, `restaurants` et `dishes`, les clés étrangères, les contraintes (prix entier en FCFA strictement positif, notes entre 0 et 5, etc.), active **Row Level Security (RLS)** et autorise uniquement la lecture (`SELECT`) aux rôles `anon` et `authenticated`.
 - `seed.sql` : insère les mêmes données de démonstration que `FakeCatalogDataSource.kt` (**6 catégories**, **2 restaurants**, **7 plats**). Il peut être relancé plusieurs fois sans créer de doublons.
+- `migrations/002_comptes.sql` : crée les tables `profiles` et `addresses`, le déclencheur `on_auth_user_created` qui crée le profil avec le rôle forcé `'client'` à partir de `full_name` et `phone`, l'index unique garantissant une seule adresse principale par utilisateur, active **RLS** et restreint strictement les droits (`anon` n'a aucun droit, `UPDATE` limité aux colonnes éditables). Il peut être relancé sans erreur et ne supprime aucune donnée.
+- `migrations/003_adresses.sql` : crée la fonction `set_default_address(target_address_id uuid)` (`security invoker`, `set search_path = ''`, réservée à `authenticated`) pour changer l'adresse principale dans une seule transaction sans erreur de doublon. Idempotent.
 
 Les colonnes `cover_image_name` et `image_name` stockent pour l'instant le nom de l'image locale sans extension (ex. `plat_tacos`, `plat_poulet_braise`, `plat_remplacement`). Le stockage distant des photos viendra dans une étape ultérieure.
 
@@ -64,4 +66,104 @@ where table_schema = 'public'
   and table_name in ('categories', 'restaurants', 'dishes')
   and grantee in ('anon', 'authenticated', 'PUBLIC')
 order by table_name, grantee, privilege_type;
+```
+
+## Migration 002 — Profils et adresses (`002_comptes.sql`)
+
+### Comment l'exécuter dans le SQL Editor de Supabase
+1. Ouvre ton projet dans le tableau de bord Supabase.
+2. Dans le menu de gauche, clique sur **SQL Editor** puis **New query**.
+3. Copie-colle tout le contenu de `supabase/migrations/002_comptes.sql` et clique sur **Run**.
+
+*(Le script est idempotent : il peut être relancé sans erreur et ne supprime aucune donnée.)*
+
+> **Important pour l'inscription** : le déclencheur lit uniquement `full_name` et `phone` dans `raw_user_meta_data` (obligatoires et non vides). Il ignore tout champ `role` envoyé par l'application et force toujours `'client'`. Lors d'une mise à jour d'adresse depuis l'application, n'envoie que `label`, `address`, `neighborhood` et `is_default`.
+
+### Requêtes de vérification pour `profiles` et `addresses`
+
+#### 1. Vérifier que RLS est activée sur les deux tables
+Résultat attendu : `rowsecurity = true` pour `addresses` et `profiles`.
+
+```sql
+select schemaname, tablename, rowsecurity
+from pg_tables
+where schemaname = 'public'
+  and tablename in ('profiles', 'addresses')
+order by tablename;
+```
+
+#### 2. Vérifier les règles RLS actives
+Résultat attendu :
+- `profiles` : uniquement `SELECT` et `UPDATE` pour `{authenticated}` (aucune règle pour `anon`, aucun `INSERT` ni `DELETE`).
+- `addresses` : `SELECT`, `INSERT`, `UPDATE`, `DELETE` pour `{authenticated}` (aucune règle pour `anon`).
+
+```sql
+select tablename, policyname, cmd, roles, qual, with_check
+from pg_policies
+where schemaname = 'public'
+  and tablename in ('profiles', 'addresses')
+order by tablename, cmd;
+```
+
+#### 3. Vérifier les droits SQL de table et de colonne (aucun droit pour `anon`, pas de `UPDATE` sur `role` ou `id`)
+Droits de table attendus : aucune ligne pour `anon` ni `PUBLIC` ; sur `profiles`, uniquement `SELECT` pour `authenticated` ; sur `addresses`, `SELECT`, `INSERT`, `DELETE` pour `authenticated`.
+
+```sql
+select table_name, grantee, privilege_type
+from information_schema.role_table_grants
+where table_schema = 'public'
+  and table_name in ('profiles', 'addresses')
+  and grantee in ('anon', 'authenticated', 'PUBLIC')
+order by table_name, grantee, privilege_type;
+```
+
+Droits de colonne `UPDATE` attendus : uniquement `full_name` et `phone` sur `profiles` (jamais `id`, `role` ni `created_at`) ; uniquement `address`, `is_default`, `label` et `neighborhood` sur `addresses` (jamais `id`, `user_id` ni `created_at`).
+
+```sql
+select table_name, grantee, column_name, privilege_type
+from information_schema.role_column_grants
+where table_schema = 'public'
+  and table_name in ('profiles', 'addresses')
+  and grantee in ('anon', 'authenticated', 'PUBLIC')
+  and privilege_type = 'UPDATE'
+order by table_name, grantee, column_name;
+```
+
+#### 4. Vérifier le déclencheur et l'index d'adresse principale unique
+Résultat attendu : le trigger `on_auth_user_created` est présent sur `auth.users`, et `idx_addresses_one_default_per_user` existe sur `public.addresses`.
+
+```sql
+select trigger_name, event_manipulation, event_object_schema, event_object_table
+from information_schema.triggers
+where trigger_name = 'on_auth_user_created';
+
+select indexname, indexdef
+from pg_indexes
+where schemaname = 'public'
+  and tablename = 'addresses'
+  and indexname = 'idx_addresses_one_default_per_user';
+```
+
+#### 5. Test rapide d'absence d'élévation de privilège (en tant qu'utilisateur connecté)
+Si un utilisateur connecté tente de modifier son rôle depuis l'application (`update public.profiles set role = 'admin' where id = auth.uid();`), PostgreSQL refuse la requête avec une erreur de permission (`permission denied for table profiles`). De même, si un appel d'inscription transmet `{"role": "admin"}` dans les métadonnées utilisateur, le profil créé aura quand même `role = 'client'`.
+
+## Migration 003 — Adresse principale atomique (`003_adresses.sql`)
+
+### Comment l'exécuter dans le SQL Editor de Supabase
+1. Ouvre ton projet dans le tableau de bord Supabase.
+2. Dans le menu de gauche, clique sur **SQL Editor** puis **New query**.
+3. Copie-colle tout le contenu de `supabase/migrations/003_adresses.sql` et clique sur **Run**.
+
+*(Script idempotent : il peut être relancé sans erreur et ne supprime aucune donnée.)*
+
+### Vérification des droits sur la fonction
+Résultat attendu : seul `authenticated` dispose de `EXECUTE` (aucune ligne pour `anon` ni `PUBLIC`).
+
+```sql
+select routine_name, grantee, privilege_type
+from information_schema.role_routine_grants
+where routine_schema = 'public'
+  and routine_name = 'set_default_address'
+  and grantee in ('anon', 'authenticated', 'PUBLIC')
+order by grantee, privilege_type;
 ```

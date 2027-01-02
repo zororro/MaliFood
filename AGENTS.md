@@ -76,7 +76,7 @@ La maquette dit « Acceptée » : c'est `CONFIRMEE`.
 - Le restaurant assure sa livraison (pas de rôle livreur).
 - Frais de livraison de démonstration : 500 FCFA.
 - Le client peut annuler seulement en `EN_ATTENTE`.
-- Connexion par téléphone et mot de passe, sans code SMS.
+- Connexion par e-mail et mot de passe ; téléphone obligatoire dans le profil, non vérifié ; connexion par SMS plus tard.
 - Likes et note client restent séparés.
 
 ## Git

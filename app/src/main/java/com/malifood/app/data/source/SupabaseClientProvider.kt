@@ -2,6 +2,7 @@ package com.malifood.app.data.source
 
 import com.malifood.app.BuildConfig
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.ktor.client.engine.android.Android
@@ -32,6 +33,7 @@ object SupabaseClientProvider {
             ) {
                 httpEngine = Android.create()
                 requestTimeout = 10.seconds
+                install(Auth)
                 install(Postgrest)
             }.also { cachedClient = it }
         }

@@ -3,9 +3,9 @@
 Journal partagé entre les agents. À mettre à jour avant et après chaque tâche.
 
 ## Où on en est
-- Étape : 5
+- Étape : 6
 - Tâche en cours : aucune
-- Prochaine tâche : 5.4
+- Prochaine tâche : à définir
 - Branche : `etape-5-comptes`
 
 ## Tâches de l'étape 1
@@ -48,7 +48,7 @@ Journal partagé entre les agents. À mettre à jour avant et après chaque tâc
 | 5.1 | Profils et adresses (SQL) | Fait |
 | 5.2 | Inscription, connexion, déconnexion, session | Fait |
 | 5.3 | Profil et adresses dans l'application | Fait |
-| 5.4 | Vérification de l'étape 5 | À faire |
+| 5.4 | Vérification de l'étape 5 | Fait |
 
 Statuts possibles : À faire, En cours, Fait.
 
@@ -296,6 +296,20 @@ Une entrée par tâche : date, agent, fichiers touchés, ce qui reste, problème
   - Git : commit `feat: profil et adresses (tâche 5.3)` et push normal (sans forcer) de `etape-5-comptes` vers `origin` (autorisé par l'utilisateur).
   - Ce qui reste : exécuter `supabase/migrations/003_adresses.sql` dans Supabase, tester sur téléphone, puis tâche 5.4 (Vérification de l'étape 5).
   - Problèmes : aucun.
+
+- **2027-01-02 — Antigravity (Gemini Helium)** : tâche 5.4 terminée sur la branche `etape-5-comptes` (fin de l'étape 5).
+  - Vérifications de départ : branche `etape-5-comptes` alignée sur `origin/etape-5-comptes` (5.3 `6391407` et correctif bouton adresse `9eb4309` commités et poussés).
+  - Fichier `application.backup` : archive ZIP de `1 908` octets (créé le `2027-01-01 09:36:21`), contenant 6 entrées (`restore_token_file`, `pm_backup`, `app_backup`, `auth_backup`, `metadata.txt`, `permissions`) — origine probable : sauvegarde Android Auto Backup / Android Studio pendant un test. Laissé intact, non commité et ajouté à `.gitignore`.
+  - Correctif d'isolation trouvé lors de l'audit : dans `core/navigation/MaliFoodNavigation.kt`, ajout d'un `LaunchedEffect(Unit)` dans `AuthNavigation()` appelant `AppProfileRepository.clear()`, `InMemoryCartRepository.clear()` et `InMemoryFavoritesRepository.clear()` pour éviter toute condition de course si `ProfileViewModel` est annulé avant le nettoyage lors de la déconnexion.
+  - **Tests automatiques** : `.\gradlew.bat testDebugUnitTest assembleDebug lintDebug --no-daemon` → **`BUILD SUCCESSFUL in 4m 1s`** (`54 actionable tasks: 17 executed, 37 up-to-date`).
+    - Tests unitaires : `AuthValidationTest` `7/7`, `CartRepositoryTest` `7/7`, `CatalogDtosTest` `5/5`, `ProfileAndAddressTest` `4/4`, `ExampleUnitTest` `1/1` (`0` échec, `0` erreur, `0` ignoré).
+    - Lint : **`0` erreur**, **`21` avertissements** préexistants (6 `GradleDependency` + 5 `NewerVersionAvailable` dans `libs.versions.toml`, 1 `PluralsCandidate` dans `strings.xml`, 1 `RedundantLabel` dans `AndroidManifest.xml`, 7 `UnusedResources` dans `colors.xml`, 1 `VectorRaster` sur `plat_remplacement.xml`).
+  - **Tests manuels** (effectués par le porteur du projet sur son téléphone, retour « ça marche ») : création de compte, connexion, profil, ajout et gestion des adresses. Pas de nouveau parcours sur émulateur (économie de quota).
+  - Audit sécurité : aucun `Log.*`, `println` ni `printStackTrace` dans `app/src/main` ; `role` jamais envoyé ni modifié par l'application (lu uniquement dans `ProfileDto`) ; adresses filtrées par `user_id` et protégées par RLS + RPC `set_default_address` ; nettoyage mémoire garanti à l'état `Unauthenticated` ; `local.properties` et `application.backup` absents de Git et ignorés ; `0` vraie clé/mot de passe/JWT/URL dans les fichiers suivis (uniquement la chaîne littérale `sb_secret_` de longueur 10 et des mentions textuelles dans `SUIVI.md`).
+  - Documentation : `README.md` mis à jour (comptes par e-mail et mot de passe, « Confirm email » désactivé pour la démonstration / e-mails non vérifiés, ordre d'exécution des 4 fichiers SQL, pas encore de commande ni d'espace restaurateur).
+  - Git : commit `docs: vérification de l'étape 5 (tâche 5.4)` et push normal (sans forcer) de `etape-5-comptes` vers `origin` (autorisé par l'utilisateur). Aucune fusion effectuée.
+  - Ce qui reste : fusion éventuelle de `etape-5-comptes` après accord utilisateur et définition des tâches de l'étape 6.
+  - Problèmes : une première exécution de `lintAnalyzeDebug` avec le daemon a stagné (arrêtée puis relancée avec `--no-daemon`, réussie en 4 min 1 s).
 
 ## Décisions prises
 - **2027-01-01 — Authentification (version 1)** : connexion par e-mail et mot de passe ; téléphone obligatoire dans le profil, non vérifié ; connexion par SMS plus tard.

@@ -12,6 +12,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -26,8 +27,10 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.malifood.app.core.components.LoadingState
 import com.malifood.app.data.repository.AppAuthRepository
+import com.malifood.app.data.repository.AppProfileRepository
 import com.malifood.app.data.repository.AuthSessionState
 import com.malifood.app.data.repository.InMemoryCartRepository
+import com.malifood.app.data.repository.InMemoryFavoritesRepository
 import com.malifood.app.feature.auth.SignInScreen
 import com.malifood.app.feature.auth.SignUpScreen
 import com.malifood.app.feature.auth.WelcomeScreen
@@ -59,6 +62,14 @@ fun MaliFoodNavigation() {
 
 @Composable
 private fun AuthNavigation() {
+    // Garantit qu'aucune donnée en mémoire (profil, panier, favoris) ne subsiste sans session,
+    // même si le ViewModel précédent est annulé immédiatement lors de la déconnexion.
+    LaunchedEffect(Unit) {
+        AppProfileRepository.clear()
+        InMemoryCartRepository.clear()
+        InMemoryFavoritesRepository.clear()
+    }
+
     val navController = rememberNavController()
     NavHost(
         navController = navController,

@@ -135,33 +135,10 @@ private fun AddressesContent(
             }
 
             AddressesContentState.Empty -> {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    EmptyState(message = stringResource(R.string.empty_addresses))
-                    Button(
-                        onClick = onAddClick,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        ),
-                        modifier = Modifier
-                            .padding(top = 16.dp)
-                            .fillMaxWidth()
-                            .height(52.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.action_add_address),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
+                EmptyState(
+                    message = stringResource(R.string.empty_addresses),
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             is AddressesContentState.Error -> {
@@ -190,25 +167,29 @@ private fun AddressesContent(
                         )
                     }
                 }
+            }
+        }
 
-                Button(
-                    onClick = onAddClick,
-                    enabled = !uiState.isBusy,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                        .height(52.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.action_add_address),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
+        if (uiState.contentState is AddressesContentState.Empty ||
+            uiState.contentState is AddressesContentState.Content
+        ) {
+            Button(
+                onClick = onAddClick,
+                enabled = !uiState.isBusy,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .height(52.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.action_add_address),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }
